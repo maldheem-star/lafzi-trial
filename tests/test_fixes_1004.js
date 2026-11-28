@@ -136,7 +136,7 @@ const DICT='In my family, there are I love you very family and mom or dad to Gra
 // **والعنصر يُثبَّت لا يُترَك للقرعة**: جلسةُ الكتابة تخلط عناصرها، وفيها نوعُ «دمج»
 // يسقط بـ`missing_connector` — فلو وقعت القرعة عليه لسقط الاختبار **بسببٍ غير سببه**،
 // وهو بعينه فخُّ «اختبارٌ يتقلّب بالقرعة» (٥ سبتمبر). فيُفرض عنصرُ كتابةٍ حرّة صراحةً.
-async function writeOne(page,text,inputType){
+async function writeOne(page,text,inputType,charByChar){
   return page.evaluate(async a=>{
     startWrite();await new Promise(r=>setTimeout(r,120));
     const free=(writeBankFor(profileOf().level)||[]).filter(function(x){return x.type!=="combine"});
@@ -146,14 +146,16 @@ async function writeOne(page,text,inputType){
     await new Promise(r=>setTimeout(r,80));
     const el=document.getElementById('writeIn');
     if(!el)return {err:'لا صندوق كتابة'};
-    el.value=a.t;
-    // حدثٌ مُصطنَع بنوعٍ صريح: المفحوص هو حكمُنا على `inputType` لا سلوكُ المتصفّح
-    writeLive({inputType:a.k});
+    // حدثٌ مُصطنَع بنوعٍ صريح: المفحوص هو حكمُنا على `inputType` لا سلوكُ المتصفّح.
+    // **٢٨ نوفمبر:** `insertText` بدفعةٍ فوق ٢٥ محرفاً صار «دفعةً كبيرة» لا تُحتسب، فمحاكاةُ كتابةٍ بالأصابع
+    // تُدخَل **حرفاً بحرف** (كما تفعل لوحةُ المفاتيح) لا نصّاً كاملاً في حدثٍ واحد.
+    if(a.c){let cur="";for(const ch of a.t){cur+=ch;el.value=cur;writeLive({inputType:a.k})}}
+    else{el.value=a.t;writeLive({inputType:a.k})}
     const it=writeCur(),g=writeGoalsNow(it);
     await writeSubmit();
     return {err:'',dict:writeDictated,words:writeCount,goal:g.words,type:it.type,
             screen:document.getElementById('app').textContent,lv:it.lv};
-  },{t:text,k:inputType});
+  },{t:text,k:inputType,c:!!charByChar});
 }
 {
   clearRows();
@@ -196,7 +198,7 @@ console.log('\n٦) ولا انحدار على من يكتب بأصابعه — �
   const w2=await mk();
   clearRows();
   // `insertText` العادي: لا إملاء ولا لصق. ونصٌّ سليمٌ بالغٌ الهدف.
-  const r=await writeOne(w2,'I have one brother and one sister. We play football together every Friday.','insertText');
+  const r=await writeOne(w2,'I have one brother and one sister. We play football together every Friday.','insertText',true);
   ok(!r.err&&r.type!=='combine','عنصرُ كتابةٍ حرّة ('+(r.err||'')+')');
   ok(r.dict===false,'`writeDictated` منخفضة');
   await w2.waitForTimeout(300);

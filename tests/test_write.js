@@ -5,6 +5,9 @@
 // في tutor، محكوماً بـLanguageTool)، وتصحيحاته تدخل بطاقات «أخطائي» (fixCardSave)
 // كتصحيحات المحادثة سواءً — لا مسار تصحيح ثانٍ.
 const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+// ٢٨ نوفمبر: `page.fill` يُدخل النصّ كلَّه بحدثٍ واحد، وأصبح `insertText` بدفعةٍ فوق ٢٥ محرفاً «دفعةً كبيرة» لا تُحتسب (`writeBulk`)؛
+// فمحاكاةُ كتابةٍ بالأصابع تُدخَل **حرفاً بحرف** كما تفعل لوحةُ المفاتيح.
+async function typeIn(page,sel,txt){const l=page.locator(sel);await l.fill('');await l.pressSequentially(txt)}
 let fails=0;const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ FAIL ')+m);if(!c)fails++};
 (async()=>{
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
@@ -110,7 +113,7 @@ t3=await page.textContent('#app');
 ok(!t3.includes('مثال محلول'),'ويُخفى بالضغط ثانية');
 ok(await page.evaluate(()=>writeModelViews)===1,'دون أن يُنقَص العدّاد — القياس تراكميّ');
 logs=[];
-await page.fill('#writeIn','I like cats. They are very nice pets to have at home every day.');
+await typeIn(page,'#writeIn','I like cats. They are very nice pets to have at home every day.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(300);
 const rowM=logs.find(l=>l.domain==='write'&&l.qtype!=='fix');
@@ -122,7 +125,7 @@ console.log('\n٤) الإرسال يُقاس بعدد الكلمات لا بجو
 logs=[];calls=[];
 await page.close();page=await mk();
 await page.evaluate(()=>{startWrite();writeItems[0]={id:'wr_test',lv:'A2',min:25,prompt:'test prompt'};writeIdx=0;render()});
-await page.fill('#writeIn','Too short.');
+await typeIn(page,'#writeIn','Too short.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(300);
 let short=await page.evaluate(()=>({count:writeCount,submitted:writeSubmitted,score:writeScore}));
@@ -141,7 +144,7 @@ console.log('\n٦) التصحيح يمرّ على مسار المراجعة نف
 logs=[];calls=[];
 await page.close();page=await mk();
 await page.evaluate(()=>{startWrite();writeItems[0]={id:'wr_test2',lv:'A2',min:5,prompt:'test prompt'};writeIdx=0;render()});
-await page.fill('#writeIn','I go school every day. I like it a lot.');
+await typeIn(page,'#writeIn','I go school every day. I like it a lot.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(400);
 const rv=calls.filter(c=>c.mode==='review')[0]||{};
@@ -174,7 +177,7 @@ review={ok:true,reply:"NONE"};
 logs=[];calls=[];
 page=await mk();
 await page.evaluate(()=>{startWrite();writeItems[0]={id:'wr_clean',lv:'A1',min:3,prompt:'test clean'};writeIdx=0;render()});
-await page.fill('#writeIn','I like cats a lot.');
+await typeIn(page,'#writeIn','I like cats a lot.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(400);
 const cleanRow=logs.find(l=>l.domain==='write'&&l.qtype!=='fix');
@@ -185,7 +188,7 @@ reviewFail=true;
 logs=[];calls=[];
 await page.close();page=await mk();
 await page.evaluate(()=>{startWrite();writeItems[0]={id:'wr_test3',lv:'A1',min:3,prompt:'test'};writeIdx=0;render()});
-await page.fill('#writeIn','I like cats a lot.');
+await typeIn(page,'#writeIn','I like cats a lot.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(400);
 t=await page.textContent('#app');
@@ -205,7 +208,7 @@ await page.evaluate(()=>startWrite());
 async function step(){
   const has=await page.evaluate(()=>!!writeCur());
   if(!has)return;
-  await page.fill('#writeIn','This is a full sentence that should be long enough to pass the word count target for the level being tested right now in this session.');
+  await typeIn(page,'#writeIn','This is a full sentence that should be long enough to pass the word count target for the level being tested right now in this session.');
   await page.click('button[onclick="writeSubmit()"]');
   await page.waitForTimeout(200);
   await page.click('button.btn');
@@ -232,7 +235,7 @@ ok(combineCount>=5,`وعددٌ كافٍ منها (${combineCount})`);
 // لكل حالة — startWrite() يُصفّر الحالة كاملة، فلا حاجة لصفحةٍ منفصلة
 review={ok:true,reply:"NONE"};
 await page.evaluate(()=>{startWrite();writeItems[0]={id:'wr_c1',lv:'B1',min:8,type:'combine',prompt:'combine test'};writeIdx=0;render()});
-await page.fill('#writeIn','Because it started raining, we went home early.');
+await typeIn(page,'#writeIn','Because it started raining, we went home early.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(400);
 let tc=await page.textContent('#app');
@@ -241,7 +244,7 @@ ok(await page.evaluate(()=>writeScore)===1,'واحتُسبت نجاحاً');
 
 review={ok:true,ltJudged:1,ltDropped:0,reply:"FIX: It started raining we went home early | Because it started raining, we went home early. | جملة مركبة بلا أداة ربط"};
 await page.evaluate(()=>{startWrite();writeItems[0]={id:'wr_c2',lv:'B1',min:8,type:'combine',prompt:'combine test'};writeIdx=0;render()});
-await page.fill('#writeIn','It started raining hard and we went home early.');
+await typeIn(page,'#writeIn','It started raining hard and we went home early.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(400);
 tc=await page.textContent('#app');
@@ -249,14 +252,14 @@ ok(tc.includes('الجملة تحتاج تصحيحاً'),'طولٌ كافٍ لك
 ok(await page.evaluate(()=>writeScore)===0,'ولم تُحتسب نجاحاً — الفارق عن الكتابة الحرّة العادية');
 
 await page.evaluate(()=>{startWrite();writeItems[0]={id:'wr_c3',lv:'B1',min:8,type:'combine',prompt:'combine test'};writeIdx=0;render()});
-await page.fill('#writeIn','It rained.');
+await typeIn(page,'#writeIn','It rained.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(400);
 ok(await page.evaluate(()=>writeScore)===0,'قصيرة جداً ⇒ لا تُحتسب حتى لو مرّت المراجعة');
 
 reviewFail=true;
 await page.evaluate(()=>{startWrite();writeItems[0]={id:'wr_c4',lv:'B1',min:8,type:'combine',prompt:'combine test'};writeIdx=0;render()});
-await page.fill('#writeIn','Because it started raining, we went home early.');
+await typeIn(page,'#writeIn','Because it started raining, we went home early.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(400);
 ok(await page.evaluate(()=>writeScore)===1,'تعذّر فحص القواعد + طولٌ كافٍ ⇒ لا تُعاقَب على عطلٍ ليس منها');
@@ -333,7 +336,7 @@ logs=[];calls=[];
 page=await mk();
 await page.evaluate(()=>{startWrite();writeItems[0]={id:'wr_copy',lv:'A1',min:10,
   prompt:"Write about your school day.\n1) What time do you go to school?\n2) What is your favourite subject?"};writeIdx=0;render()});
-await page.fill('#writeIn','Write about your school day. What time do you go to school?');
+await typeIn(page,'#writeIn','Write about your school day. What time do you go to school?');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(300);
 const cst=await page.evaluate(()=>({writeCopy,writeScore,writeSubmitted}));
@@ -377,7 +380,7 @@ ok(mergedBank.some(x=>!x.ai),'والبنك المؤلَّف الأصلي يبق�
 console.log('\n١٣د) العنصر المولَّد يُسجَّل موسوماً «[مولَّد]» — لا يختلط بالمؤلَّف عند التشخيص');
 logs=[];
 await page.evaluate(()=>{startWrite();writeItems[0]=genBankLoad(GEN_BANK_KEY_WRITE)[0];writeIdx=0;render()});
-await page.fill('#writeIn','This is a real answer with more than twenty words written to reach the minimum target for this generated writing prompt about hobbies today.');
+await typeIn(page,'#writeIn','This is a real answer with more than twenty words written to reach the minimum target for this generated writing prompt about hobbies today.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(300);
 const aiRow=logs.find(l=>l.domain==='write'&&l.qtype!=='fix');
@@ -423,13 +426,13 @@ console.log('\n١٣و) العنصر المولَّد يعمل داخل الجل�
 const genC1=await page.evaluate(()=>parseGenWriteBlock("TYPE: combine\nCONNECTOR: because\nMIN: 8\nS1: It started raining.\nS2: We went home early."));
 review={ok:true,reply:"NONE"};
 await page.evaluate(item=>{startWrite();writeItems[0]=item;writeIdx=0;render()},genC1);
-await page.fill('#writeIn','Because it started raining, we went home early.');
+await typeIn(page,'#writeIn','Because it started raining, we went home early.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(400);
 let tg=await page.textContent('#app');
 ok(tg.includes('جملة مدمَجة سليمة')&&await page.evaluate(()=>writeScore)===1,'عنصرٌ مولَّدٌ سليم النطق ⇐ نجاحٌ كنظيره المؤلَّف');
 await page.evaluate(item=>{startWrite();writeItems[0]=item;writeIdx=0;render()},genC1);
-await page.fill('#writeIn','It started raining. We went home early.');
+await typeIn(page,'#writeIn','It started raining. We went home early.');
 await page.click('button[onclick="writeSubmit()"]');
 await page.waitForTimeout(400);
 tg=await page.textContent('#app');

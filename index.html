@@ -11250,7 +11250,7 @@ function writeCritState(it,txt){
     req:(it&&it.req)?(w>0&&!writeReqMissing(it,txt)):true,
     own:w>0&&!writeCopyCheck(it,txt,it&&it.prompt),
     // نفس الرايتين اللتين يحكم بهما `writeFinish` حرفاً — لا حسابٌ ثانٍ يتباعد عنه
-    byhand:!writeDictated&&!writePasted,
+    byhand:!writeDictated&&!writePasted&&!writeBulk,
     // `null` = معلَّقٌ لا مُخفَق. والشرط **نفس شرط `writeFinish` حرفاً** — لا حسابٌ
     // ثانٍ يتباعد عنه: تعذُّرُ المراجعة يُعدّ نجاحاً (`writeFixFail`) كما هناك.
     clean:g.combine?(writeSubmitted?(writeBusy?null:(writeFixFail?true:!writeFix.length)):null):true};
@@ -11336,9 +11336,9 @@ function writeCaptureDraft(){
 const WRITE_REPLACE_MAX=25;
 const WRITE_PASTE_TYPES=["insertFromPaste","insertFromDrop"];
 const WRITE_DICTATE_TYPES=["insertCompositionText","insertFromComposition"];
-let writeMaxBurst=0,writePrevLen=0,writeDictated=false,writePasted=false,writeInputTypes="";
+let writeMaxBurst=0,writePrevLen=0,writeDictated=false,writePasted=false,writeBulk=false,writeInputTypes="";
 function writeBurstReset(v){writeMaxBurst=0;writePrevLen=String(v||"").length;
-  writeDictated=false;writePasted=false;writeInputTypes=""}
+  writeDictated=false;writePasted=false;writeBulk=false;writeInputTypes=""}
 function writeLive(ev){
   const el=document.getElementById('writeIn'),box=document.getElementById('writeCrit');
   if(!el)return;
@@ -11352,6 +11352,13 @@ function writeLive(ev){
     if(WRITE_PASTE_TYPES.indexOf(t)>=0)writePasted=true;
     // استبدالٌ بحجم كلمة = تصحيحٌ تلقائي (لا يُعاقَب)، وأطولُ منه = نصٌّ سُلِّم دفعةً
     if(t==="insertReplacementText"&&d>WRITE_REPLACE_MAX)writeDictated=true;
+    // ===== `insertText` العادي بدفعةٍ فوق حدّ الكلمة = نصٌّ سُلِّم دفعةً — ٢٨ نوفمبر =====
+    // هذا هو «المسارُ المفتوح» الذي سمّاه تعليقُ ٤ أكتوبر («الإملاء يصل أحياناً بـinsertText العادي فلا تمسكه هذه الإشارة»).
+    // وقعت الحالة: هيا ٢٨ نوفمبر — خمسُ إجاباتٍ بـ`insertText` وحده، دفعاتٌ **٧٣ و٥٠ و٣٦ و٧٩ و٥٤**، لصق:٠ وإملاء:٠،
+    // بينما كل كتابتها السابقة (٣١ إجابة) أقصاها ١٢ محرفاً. **والحدُّ لا يُخترَع**: هو `WRITE_REPLACE_MAX` نفسه (٢٥ = أطول كلمةٍ
+    // معقولة)، وقِيس على كل سجلّ الكتابة قبل التغيير: إلياس ٤٢ إجابة أقصاها ١١، وهيا قبل اليوم أقصاها ١٢ ⇐ **صفرُ إيجابٍ كاذب**.
+    // ولا أدّعي أن مصدره لصقٌ أو إملاء — السجلّ لا يحسم، فالنصُّ يُعامَل بما هو: لم يُكتَب بالأصابع.
+    if(t==="insertText"&&d>WRITE_REPLACE_MAX)writeBulk=true;
   }
   if(box)box.innerHTML=writeCritHTML(writeCur(),el.value);
 }
@@ -11513,7 +11520,7 @@ async function writeSubmit(){
   // الإشارة — ودليلُه في السجلّ نفسه: هيا ٤ سبتمبر، `insertText` ودفعاتٌ ٧-١٢ محرفاً،
   // ونصوصٌ إملاءٍ مشوّهة بيّنة («How to get a sheetal in the poor thing») نالت صواباً.
   // فهذا يسدّ المسار المرصود لا كلَّ مسار، والباقي يبقى مفتوحاً حتى تُقاس إشارةٌ تمسكه.
-  const ok=(writeCopy||writePasted||writeDictated||writeLoop)?false
+  const ok=(writeCopy||writePasted||writeDictated||writeBulk||writeLoop)?false
     :(it.type==="combine"?(lenOk&&!cf.req&&!cf.many&&(writeFixFail?true:!writeFix.length)):lenOk);
   writeSrsUpdate(it.id,ok);
   // السقالة تتلاشى بالنجاح وتعود كاملةً بالتعثّر — لا تُقاس بالزمن ولا تُطفأ يدوياً
@@ -11534,7 +11541,7 @@ async function writeSubmit(){
       // وتفصيلُ فشل المراجعة يلي حالتَها مباشرةً لا في ذيل السطر: القصّ (١٢٠٠) يبتلع الذيل
       +" · review:"+reviewState+(whyRev?"("+String(whyRev).slice(0,200)+")":"")
       +" · lt:"+writeLtJudged+"/"+writeLtDropped+" · مثال:"+writeModelViews
-      +" · نسخ:"+(writeCopy?1:0)+" · لصق:"+(writePasted?1:0)+" · إملاء:"+(writeDictated?1:0)+" · تكرار:"+(writeLoop?1:0)+" · تنوّع:"+ttr+" · شبه سابق:"+selfSim+" · فوق K1:"+lfp.pct+"%"
+      +" · نسخ:"+(writeCopy?1:0)+" · لصق:"+(writePasted?1:0)+" · إملاء:"+(writeDictated?1:0)+" · دفعةكبيرة:"+(writeBulk?1:0)+" · تكرار:"+(writeLoop?1:0)+" · تنوّع:"+ttr+" · شبه سابق:"+selfSim+" · فوق K1:"+lfp.pct+"%"
       // سببُ السقوط يُسمّى بدل أن يُبتلع في «فرق نحوي» — عُرف «شكل الخطأ لا وقوعه»
       +(it.type==="combine"?(" · دمج:"+([cf.req?"missing_connector":"",cf.many?"not_one_sentence":""].filter(Boolean).join("+")||"ok")
         +(cf.req?("("+(it.req==="join"?"join":it.req.join("/"))+")"):"")+" · جمل:"+writeSentenceCount(txt)):"")).slice(0,1200)});
@@ -11554,8 +11561,8 @@ async function writeSubmit(){
   // إملاءً صوتياً أو لصقاً لا كتابةً بالأصابع (مُقاسٌ باختبار: ١ حرف مقابل ٤٩).
   // والتصحيح يبقى **معروضاً لها على الشاشة** كما هو — إنما لا يدخل بنك الأخطاء،
   // لأن ما يدخله يُدرَّب لاحقاً ويُقاس، وتدريبُ ما لم تقله لا يُصلح شيئاً.
-  if(!writeDictated&&!writePasted)writeFix.forEach(function(f){fixCardSave(f)});
-  else{const kind=writePasted?"لصق":"إملاء صوتي";
+  if(!writeDictated&&!writePasted&&!writeBulk)writeFix.forEach(function(f){fixCardSave(f)});
+  else{const kind=writePasted?"لصق":(writeDictated?"إملاء صوتي":"إدخال دفعةً واحدة");
     try{logAnswer("gen","write_dictated",null,kind+" · "+writeInputTypes+" · دفعة:"+writeMaxBurst+" · أُسقطت "+writeFix.length+" بطاقة",it.id,null,
     {q_text:("نصٌّ لم يُكتَب بالأصابع ("+kind+" · inputType: "+writeInputTypes+"، أكبر دفعة "+writeMaxBurst
       +" حرفاً) — فلم تدخل تصحيحاته بنك الأخطاء، ولم يُحتسب نجاحاً: "+txt).slice(0,1200)})}catch(e){}}
@@ -11596,6 +11603,10 @@ function renderWriteFeedback(it){
   }
   // وفرعُ الإملاء الصوتي يُضاف **مع** إسقاط درجته لا بعده — فلا تتكرّر شاشةٌ تقول
   // «✓ بلغتِ الهدف» ودرجتُها صفر، وهو عيبُ ٦ سبتمبر بعينه.
+  if(writeBulk&&!writeDictated&&!writePasted){
+    return `<div class="explain"><div class="explain-title" style="color:#B45309">هذا النصّ دخل دفعةً واحدة لا بأصابعك — لا يُحتسب</div>
+      <div class="explain-body">المقصود أن تكتبي أنتِ حرفاً بحرف. اكتبي جملةً واحدة قصيرة بيدك — أنفعُ من نصٍّ يصل جاهزاً.</div></div>`;
+  }
   if(writeDictated){
     return `<div class="explain"><div class="explain-title" style="color:#B45309">هذا نصٌّ أُملي بالصوت — لا يُحتسب</div>
       <div class="explain-body">المقصود أن تكتبي أنتِ بأصابعك. اكتبي جملةً واحدة قصيرة بيدك — أنفعُ من عشر جملٍ يقولها الميكروفون.</div></div>`;
@@ -21000,10 +21011,16 @@ function homeSubsBtnHTML(){
 // الجدولُ يُبنى في كل صفحةٍ **بنصوصها هي** لا بنصٍّ مشترك: تحويلُ الجنس يقع في مراقب
 // DOM عبر `MASC_W`، وأيُّ صيغةٍ مؤنّثة خارج الجدول تظهر لإلياس كما هي. فالمشترَكُ
 // **الآليةُ** وحدها، والنصُّ يبقى حيث كُتب — فلا يُخاطَر بخطابٍ مكسور لأجل تجريد.
+// ===== أقسامٌ موقوفةٌ مؤقتاً من رئيسة ابنٍ بعينه — ٢٨ نوفمبر =====
+// الأمر: «استبعده مؤقتاً حتى نقرر إعادته إذا قربت من مستواه» (استماع وجدان لهيا). السجلّ ٢٨ نوفمبر: ٢ من ٧ بالموضع ٢ في الإجابات السبع
+// كلّها، وزمنٌ يبلغ ٢٤–٣٠ث في أربعٍ منها (فليس تسرّعاً)؛ وبوّابةُ تأكيد الموضع جُرّبت وأُسقطت (١٨ أكتوبر: ٣٧ ظهوراً و٠ تغيير).
+// **يُخفى الزرّ فقط**: الكودُ وسجلّها وبنكُه كما هي، و`startWejl()` تعمل مباشرةً. وللرجوع يُحذَف مفتاحُه من هذا الجدول.
+const HOME_PAUSED={wejl:{since:"٢٨ نوفمبر",who:"haya"}};
+function homePausedFor(key){const e=HOME_PAUSED[key];return !!e&&profileId()===e.who}
 function homeGroupsHTML(items,groups){
   const show=homeSubsOn();
   return groups.map(function(g){
-    const raw=items.filter(function(x){return x.g===g.id});
+    const raw=items.filter(function(x){return x.g===g.id&&!(x.pause&&homePausedFor(x.pause))});
     if(!raw.length)return "";
     // **والترتيبُ ثابتٌ لا يُعاد بالمستحقّ — وهذا تصحيحُ قرارٍ لي قبل شحنه.**
     // أوّلُ تصميمٍ رتّب العناصر بعدد المستحقّ تنازلياً، فيناقض عاملين في نموذج
@@ -21054,7 +21071,7 @@ function renderHomeCoachOnly(){
   ${homeGroupsHTML([
     {g:"eng_in",sec:"listen",lead:1,c:"#0284C7",go:"startListen()",n:"🎧 فهم الاستماع",
       s:`استمع لمقطعٍ قصير، وأجب عن معناه — مستوى ${p.level||"A2"}`},
-    {g:"eng_in",c:"#0E7490",go:"startWejl()",n:"🎧 استماع وجدان · STEP",
+    {g:"eng_in",pause:"wejl",c:"#0E7490",go:"startWejl()",n:"🎧 استماع وجدان · STEP",
       s:`${toAr(WEJL_BANK.length)} مقطعاً بصيغة أسئلة استماع وجدان — والتفريغُ مؤلَّفٌ على صيغتها لا منقولٌ من تسجيلاتها`},
     {g:"eng_in",c:"#B45309",go:"startWejr()",n:"📖 مقروء وجدان · STEP",
       s:`${toAr(WEJR_BANK.length)} سؤال فهمٍ من نموذج وجدان ٤٩ بمفتاح الدورة — وفهمُ المقروء ٤٠٪ من وزن الاختبار`},
@@ -21149,7 +21166,7 @@ function renderHome(){
       s:"فهرس كتابك كما هو — كل سؤال باسم درسه ونوع مهارته، وشرحٌ بالخطوات الأربع بعد كل إجابة"},
     {g:"eng_in",sec:"listen",lead:1,c:"#0284C7",go:"startListen()",n:"🎧 فهم الاستماع",
       s:`استمعي لمقطعٍ قصير، وأجيبي عن معناه — مستوى ${profileOf().level||"A2"}`},
-    {g:"eng_in",c:"#0E7490",go:"startWejl()",n:"🎧 استماع وجدان · STEP",
+    {g:"eng_in",pause:"wejl",c:"#0E7490",go:"startWejl()",n:"🎧 استماع وجدان · STEP",
       s:`${toAr(WEJL_BANK.length)} مقطعاً بصيغة أسئلة استماع وجدان — والتفريغُ مؤلَّفٌ على صيغتها لا منقولٌ من تسجيلاتها`},
     {g:"eng_in",c:"#B45309",go:"startWejr()",n:"📖 مقروء وجدان · STEP",
       s:`${toAr(WEJR_BANK.length)} سؤال فهمٍ من نموذج وجدان ٤٩ بمفتاح الدورة — وفهمُ المقروء ٤٠٪ من وزن الاختبار`},

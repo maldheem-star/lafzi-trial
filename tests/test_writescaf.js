@@ -9,6 +9,8 @@
 // (Harris & Graham) لسلّم POW، ودورة سيدني (Rothery & Martin) للبناء المشترك،
 // وHattie لمعايير النجاح.
 const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+// ٢٨ نوفمبر: الكتابة بالأصابع تُحاكى حرفاً بحرف (`page.fill` يُدخل النصّ بحدثٍ واحد فيُعدّ «دفعةً كبيرة» لا تُحتسب — `writeBulk`).
+async function typeIn(page,sel,txt){const l=page.locator(sel);await l.fill('');await l.pressSequentially(txt)}
 const BASE='http://localhost:8931/index.html';
 let fails=0;
 function ok(c,m){console.log((c?'  ✓ ':'  ✗ FAIL ')+m);if(!c)fails++}
@@ -163,7 +165,7 @@ async function mk(browser,q){
     ok(html.indexOf("قبل أن تكتبي")>=0,'وسلّم POW ظاهر');
     ok(html.indexOf("الجملة الأولى مكتوبةٌ لكِ")>=0,'ويُقال لها إن الجملة الأولى لها');
     // التحديث الحيّ: العدّاد يتحرّك بلا إرسال
-    await page.fill('#writeIn','My favourite animal is the cat.');
+    await typeIn(page,'#writeIn','My favourite animal is the cat.');
     const live1=await page.textContent('#writeCrit');
     ok(/٦ كلمة|كلمة/.test(live1),'والعدّاد حيٌّ وهي تكتب — '+live1.replace(/\s+/g,' ').slice(-40));
     // نسخُ نصّ السؤال يسقط ولو بلغ الطول (الحالة الحقيقية التي وقعت مرّتين)
@@ -171,7 +173,7 @@ async function mk(browser,q){
       writeItems=[WRITE_BANK.find(function(i){return i.id==="wr_a1_5"})];
       writeIdx=0;writeSubmitted=false;writeTyped="";render();
     });
-    await page.fill('#writeIn','Write about your best friend. What is their name? What do you both like doing?');
+    await typeIn(page,'#writeIn','Write about your best friend. What is their name? What do you both like doing?');
     await page.evaluate(()=>writeSubmit());
     await page.waitForTimeout(400);
     const r2=await page.evaluate(()=>({copy:writeCopy,sub:writeSubmitted,score:writeScore}));
@@ -213,7 +215,7 @@ async function mk(browser,q){
       writeItems=[WRITE_BANK.find(function(i){return i.id==="wr_a1_2"})];
       writeIdx=0;writeSubmitted=false;writeTyped="";render();
     });
-    await page.fill('#writeIn','My favourite animal is the horse and it runs fast');
+    await typeIn(page,'#writeIn','My favourite animal is the horse and it runs fast');
     await page.evaluate(()=>writeToggleModel());
     const kept=await page.inputValue('#writeIn');
     ok(/horse/.test(kept),'فتحُ المثال لا يمسح ما كتبته — «'+kept.slice(0,45)+'»');
