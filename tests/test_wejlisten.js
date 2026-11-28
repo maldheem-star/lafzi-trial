@@ -364,6 +364,13 @@ console.log('\n٩) جلسةٌ كاملة بنقراتٍ حقيقية');
 console.log('\n١٠) الظهورُ على الصفحات الثلاث');
 for(const f of ['index.html','mohammed.html','elias.html']){
   const p=await mk(f);
+  // ٢٨ نوفمبر: أُوقف الزرّ مؤقتاً من رئيسة هيا (HOME_PAUSED.wejl) بأمر صاحب المشروع، ويبقى عند الأخوين
+  const paused=await p.evaluate(()=>homePausedFor('wejl'));
+  if(f==='index.html'){
+    ok(paused&&(await p.textContent('#app')).indexOf('استماع وجدان')<0,`${f}: الزرُّ موقوفٌ مؤقتاً من رئيسة هيا`);
+    await p.evaluate(()=>{delete HOME_PAUSED.wejl;render()});
+    ok((await p.textContent('#app')).indexOf('استماع وجدان')>=0,`${f}: ويعود بحذف مفتاح الإيقاف`);
+  }
   const t=await p.textContent('#app');
   ok(t.indexOf('استماع وجدان')>=0,`${f}: البلاطةُ معروضة`);
   // والشرحُ تحت الزرّ **مُخفًى عند الراحة** (الكشف التدريجي، ٤ أكتوبر) — فيُفتَح
