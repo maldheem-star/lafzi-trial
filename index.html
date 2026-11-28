@@ -20686,6 +20686,74 @@ function trT3Curve(k){
 const TR3_PASS='<div style="font-weight:400;line-height:1.9;background:#F8FAFC;border-radius:10px;padding:10px 12px;margin-bottom:8px">'
  +'١. «افتخر الأرنب بسرعته بين الحيوانات وبأن أحدًا لم يسبقه أبدًا، ثم تحدى الحيوانات أن تباريه، فقالت السلحفاة: (أنا أباريك)، فضحك الأرنب، وقال مستهزئًا: (كيف أسابقك وأنتِ مضرب الأمثال في البطء؟!) أجابت السلحفاة: (أنت مصيب، ولكن انتظر حتى ترى النتيجة).<br>'
  +'٢. وافق الأرنب، وبدأ السباق، وبعد شوط صغير من جري الأرنب السريع، نظر خلفه فلم ير خلفه السلحفاة لبطئها، فقال لنفسه: (أنام وأستيقظ قبل أن تصل) وراح في نوم عميق، وعندما أفاق الأرنب وجد السلحفاة تكاد تصل خط النهاية، فقفز كالمجنون، ولكن دون فائدة؛ لأن السلحفاة كانت قد سبقته وفازت بالسباق».</div>';
+// ===== الاختبار الرابع (٢٨ نوفمبر): الأشكال ٢ و٦ و٨ و١١–١٥ و٢٠–٢٤ — تُرسَم كما في الكتاب =====
+const TR4_GRAPH={years:[1422,1423,1424,1425],non:[10,25,45,75],users:[10,15,20,30]}; // مقروءةٌ من صورةٍ مائلة ومعايَرة بمفاتيح س١١–١٣ (انظر HISTORY)
+function trT4T(x,y,s,sz,col){return '<text x="'+x+'" y="'+y+'" font-size="'+(sz||14)+'" text-anchor="middle" fill="'+(col||"#0F172A")+'">'+s+'</text>'}
+function trT4Tri(){
+  const tri=function(cx,col,top,l,r,mid,midCol){
+    const c=function(x,y,t){return '<circle cx="'+x+'" cy="'+y+'" r="11" fill="#fff" stroke="'+col+'" stroke-width="1.6"/>'+trT4T(x,y+5,t,14)};
+    return '<g><polygon points="'+cx+',16 '+(cx-48)+',100 '+(cx+48)+',100" fill="none" stroke="'+col+'" stroke-width="1.8"/>'+c(cx,16,top)+c(cx-48,100,l)+c(cx+48,100,r)+trT4T(cx,78,mid,18,midCol)+'</g>'};
+  return '<svg viewBox="0 0 400 120" width="100%" style="max-width:400px">'+tri(60,"#9D174D",toAr(4),toAr(10),toAr(10),toAr(5),"#7C3AED")+tri(200,"#D97706",toAr(1),toAr(6),toAr(6),toAr(12),"#7C3AED")+tri(340,"#65A30D",toAr(7),toAr(7),toAr(7),"س","#0F172A")+'</svg>';
+}
+function trT4Die(top,left,right,x,y,sc){
+  const P={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.2,.2],[.5,.5],[.8,.8]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.28,.2],[.28,.5],[.28,.8],[.72,.2],[.72,.5],[.72,.8]]};
+  const face=function(O,U,V,n,fill){let g='<polygon points="'+[O,[O[0]+U[0],O[1]+U[1]],[O[0]+U[0]+V[0],O[1]+U[1]+V[1]],[O[0]+V[0],O[1]+V[1]]].map(function(p){return p[0]+","+p[1]}).join(" ")+'" fill="'+fill+'" stroke="#94A3B8" stroke-width="1.4" stroke-linejoin="round"/>';
+    P[n].forEach(function(q){g+='<circle cx="'+(O[0]+q[0]*U[0]+q[1]*V[0]).toFixed(1)+'" cy="'+(O[1]+q[0]*U[1]+q[1]*V[1]).toFixed(1)+'" r="4" fill="#111"/>'});return g};
+  return '<g transform="translate('+(x||0)+','+(y||0)+') scale('+(sc||1)+')">'+face([50,8],[36,18],[-36,18],top,"#F8FAFC")+face([14,26],[36,18],[0,44],left,"#E2E8F0")+face([50,44],[36,-18],[0,44],right,"#CBD5E1")+'</g>';
+}
+const TR4_DICE={q:[[2,3,1],[4,2,1],[5,4,1]],opts:[[2,3,1],[3,5,1],[4,6,2],[5,1,3]]}; // ج وسط ناتجان بدقّة ±١ من صورة؛ ب يُشتقّ بالقاعدة (انظر HISTORY)
+function trT4DiceRow(){
+  const d=TR4_DICE.q;
+  return '<svg viewBox="0 0 440 110" width="100%" style="max-width:440px">'+trT4Die(d[2][0],d[2][1],d[2][2],20,8)+trT4Die(d[1][0],d[1][1],d[1][2],160,8)+trT4Die(d[0][0],d[0][1],d[0][2],300,8)+'<text x="14" y="62" font-size="22" fill="#B91C1C">؟</text></svg>';
+}
+function trT4DieOpt(k){const t=TR4_DICE.opts[k];return '<svg viewBox="0 0 100 100" width="84" height="84" style="vertical-align:middle">'+trT4Die(t[0],t[1],t[2],4,4)+'</svg>'}
+const TR4_WATER={A:.4,B:.62,C:.85};
+function trT4Beakers(){
+  const m="#9D174D",one=function(cx,lab,lv){
+    const top=26,bot=96,h=(bot-top)*lv,wy=bot-h;
+    return '<g><path d="M'+(cx-30)+','+top+' v'+(bot-top-6)+' q0,6 6,6 h48 q6,0 6,-6 v-'+(bot-top-6)+'" fill="none" stroke="'+m+'" stroke-width="2"/>'
+     +'<path d="M'+(cx-29)+','+wy+' h58 v'+(bot-wy-6)+' q0,5 -5,5 h-48 q-5,0 -5,-5 z" fill="#93C5FD" opacity=".75"/>'
+     +'<rect x="'+(cx-3)+'" y="14" width="6" height="64" rx="3" fill="#fff" stroke="#64748B"/><rect x="'+(cx-1.5)+'" y="40" width="3" height="38" fill="#DC2626"/><circle cx="'+cx+'" cy="80" r="5" fill="#DC2626"/>'
+     +'<path d="M'+cx+',110 q-10,-8 0,-18 q10,10 0,18z" fill="#F59E0B"/><rect x="'+(cx-18)+'" y="112" width="36" height="5" fill="#475569"/>'
+     +trT4T(cx,132,'<tspan>'+lab+'</tspan>',14)+'</g>'};
+  return '<svg viewBox="0 0 330 138" width="100%" direction="ltr" style="max-width:330px;direction:ltr">'+one(60,"(C)",TR4_WATER.C)+one(165,"(B)",TR4_WATER.B)+one(270,"(A)",TR4_WATER.A)+'</svg>';
+}
+function trT4Graph(){
+  const W=300,H=190,x0=40,y0=170,sx=(W-x0-20)/3,sy=(y0-14)/80,g='#F59E0B',X=function(i){return x0+i*sx},Y=function(v){return y0-v*sy};
+  let s='';for(let v=0;v<=80;v+=10)s+='<line x1="'+x0+'" y1="'+Y(v)+'" x2="'+(W-10)+'" y2="'+Y(v)+'" stroke="#FDE68A" stroke-width="1"/>';
+  for(let i=0;i<4;i++)s+='<line x1="'+X(i)+'" y1="14" x2="'+X(i)+'" y2="'+y0+'" stroke="#FDE68A" stroke-width="1"/>'+trT4T(X(i),y0+16,toAr(TR4_GRAPH.years[i]),12);
+  for(let v=10;v<=70;v+=10)s+=trT4T(x0-12,Y(v)+4,toAr(v),11);
+  s+='<path d="M'+x0+',14 V'+y0+' H'+(W-6)+'" fill="none" stroke="'+g+'" stroke-width="2"/>';
+  const line=function(a,col,mk){let p=a.map(function(v,i){return X(i)+","+Y(v)}).join(" "),o='<polyline points="'+p+'" fill="none" stroke="'+col+'" stroke-width="2.4"/>';
+    a.forEach(function(v,i){o+=mk==="sq"?'<rect x="'+(X(i)-4)+'" y="'+(Y(v)-4)+'" width="8" height="8" fill="'+col+'"/>':'<polygon points="'+X(i)+','+(Y(v)-5)+' '+(X(i)-5)+','+(Y(v)+4)+' '+(X(i)+5)+','+(Y(v)+4)+'" fill="'+col+'"/>'});return o};
+  s+=line(TR4_GRAPH.non,"#2563EB","sq")+line(TR4_GRAPH.users,"#B91C1C","tri");
+  for(let i=1;i<4;i++)s+='<line x1="'+X(i)+'" y1="'+Y(TR4_GRAPH.non[i])+'" x2="'+X(i)+'" y2="'+Y(TR4_GRAPH.users[i])+'" stroke="#334155" stroke-width="1"/>';
+  const key='<g font-size="11"><rect x="60" y="22" width="10" height="10" fill="#2563EB"/>'+trT4T(120,31,"غير مستخدمي الحزام",11)+'<polygon points="65,42 60,51 70,51" fill="#B91C1C"/>'+trT4T(108,51,"مستخدمي الحزام",11)+'</g>';
+  return '<svg viewBox="0 0 '+W+' '+(H+6)+'" width="100%" style="max-width:320px">'+s+key+'</svg>';
+}
+function trT4Tri14(){
+  return '<svg viewBox="0 0 200 130" width="100%" style="max-width:200px"><polygon points="20,110 170,110 170,20" fill="none" stroke="#9D174D" stroke-width="1.8"/><rect x="156" y="96" width="14" height="14" fill="#F472B6" stroke="#9D174D"/>'
+   +trT4T(95,126,"٤ م",13,"#7C3AED")+trT4T(188,70,"٣ م",13,"#7C3AED")+'</svg>';
+}
+function trT4Road(){
+  const truck=function(x,w,c,lab){return '<rect x="'+x+'" y="62" width="'+w+'" height="26" rx="3" fill="'+c+'"/><rect x="'+(x+w-22)+'" y="48" width="22" height="20" rx="2" fill="'+c+'"/><circle cx="'+(x+14)+'" cy="92" r="7" fill="#1E293B"/><circle cx="'+(x+w-14)+'" cy="92" r="7" fill="#1E293B"/>'+trT4T(x+w/2,50,'<tspan>('+lab+')</tspan>',14)};
+  return '<svg viewBox="0 0 420 140" width="100%" direction="ltr" style="max-width:420px;direction:ltr"><rect x="10" y="30" width="10" height="76" fill="#475569"/><rect x="400" y="30" width="10" height="76" fill="#475569"/>'+trT4T(15,24,"(C)",13)+trT4T(405,24,"(C)",13)
+   +'<rect x="10" y="100" width="400" height="16" fill="#334155"/><path d="M20,108 H400" stroke="#fff" stroke-dasharray="8 6"/>'
+   +truck(110,66,"#EA580C","A")+truck(180,100,"#C2410C","B")
+   +'<path d="M24,76 H100" stroke="#64748B" marker-start="url(#t4m)" marker-end="url(#t4m)"/><path d="M290,76 H396" stroke="#64748B" marker-start="url(#t4m)" marker-end="url(#t4m)"/>'
+   +trT4T(60,70,"٥٠ م",12,"#7C3AED")+trT4T(343,70,"٥٠ م",12,"#7C3AED")+'<defs><marker id="t4m" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><circle cx="3" cy="3" r="2" fill="#64748B"/></marker></defs></svg>';
+}
+// الدائرة المقسومة إلى ٨ أجزاء (س٢١) وخيارات: أ نصفٌ قاعدتُه أسفل (٤) · ب نصفٌ أيمن/أيسر (٤) · ج نصفٌ قاعدتُه أعلى (٤) · د ثلاثة أرباع (٦)
+const TR4_PIE_OPTS=[{n:4,a0:180,sw:180},{n:4,a0:90,sw:180},{n:4,a0:0,sw:180},{n:6,a0:0,sw:270}];
+function trT4Pie(a0,sw,n,col,sz){
+  const R=sz/2-4,c=sz/2,pt=function(d){const a=d*Math.PI/180;return[(c+R*Math.cos(a)).toFixed(1),(c-R*Math.sin(a)).toFixed(1)]};
+  let g='';const step=sw/n;
+  if(sw>=360)g='<circle cx="'+c+'" cy="'+c+'" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="1.6"/>';
+  else{const s=pt(a0),e=pt(a0+sw);g='<path d="M'+c+','+c+' L'+s[0]+','+s[1]+' A'+R+','+R+' 0 '+(sw>180?1:0)+' 0 '+e[0]+','+e[1]+' Z" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linejoin="round"/>'}
+  for(let i=1;i<n;i++){const p=pt(a0+i*step);g+='<line x1="'+c+'" y1="'+c+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="'+col+'" stroke-width="1.4"/>'}
+  return '<svg viewBox="0 0 '+sz+' '+sz+'" width="'+sz+'" height="'+sz+'" style="vertical-align:middle">'+g+'</svg>';
+}
+function trT4PieOpt(k){const o=TR4_PIE_OPTS[k];return trT4Pie(o.a0,o.sw,o.n,"#111",84)}
 const TRIAL_EXAMS=[{id:"t1",name:"الاختبار الأول",
   intro:"تذكّري: أنّ هناك إجابةً صحيحةً واحدة عن كل سؤال، وأن تستخدمي استراتيجيةً سريعةً للحلّ بدلاً من إهدار الوقت في إجراء عملياتٍ حسابيةٍ طويلة.",
   items:[
@@ -20772,6 +20840,35 @@ const TRIAL_EXAMS=[{id:"t1",name:"الاختبار الأول",
   {q:"أوجد مساحة الجزء المظلل في الشكل الآتي.",fig:trT3Circ(),c:["٩ ط","٥ ط","٤ ط","٣ ط"],a:2},
   {q:"إذا كان مجموع عمري محمد وسعد = ٤٠ عامًا، ومجموع عمري سعد وخالد = ٣٤ عامًا، ومجموع عمري خالد ومحمد = ٤٦ عامًا. ما مجموع أعمار محمد وسعد وخالد؟",c:["١٢٠","١٠٠","٨٠","٦٠"],a:3},
   {q:"إذا وُضع قلم في ثقب العجلة، ثم دارت على سطح (س) فأي الأشكال أدناه سيرسمه القلم في سطح عمودي خلف العجلة؟",fig:trT3Wheel(),c:[trT3Curve(0),trT3Curve(1),trT3Curve(2),trT3Curve(3)],a:3}
+]}
+,{id:"t4",name:"الاختبار الرابع",
+  intro:"تذكّري: أنّ هناك إجابةً صحيحةً واحدة عن كل سؤال، وأن تستخدمي استراتيجيةً سريعةً للحلّ بدلاً من إهدار الوقت في إجراء عملياتٍ حسابيةٍ طويلة.",
+  items:[
+  {q:"يحتاج مصنع إلى أربعة عمال لمدة خمسة أيام لإنتاج مئة قطعة، فكم عاملًا يحتاج المصنع لإنتاج مئتين وسبعين قطعة في ستة أيام؟",c:["٦","٧","٩","١٢"],a:2},
+  {q:"هناك علاقة منطقية بين الأعداد في كل شكل من الأشكال التالية؛ فما العدد الذي يجب وضعه مكان س؟",fig:trT4Tri(),c:["٢","٧","١٠","١٤"],a:0},
+  {q:"ناتج المقدار: ٠٫٣ + ٤٠٪ + "+trFr(1,10)+" يساوي:",c:[trFr(37,100),"٠٫٤٠","٤٠٫٣","٨٠٪"],a:3},
+  {q:"متوازي مستطيلات أبعاده: ١٢ ، ٨ ، ٦ وحدات طول، أردنا أن نملأه بمكعبات طول حرف الواحد منها ٣ وحدات طول؛ فكم أكبر عدد يتسع له متوازي المستطيلات؟",c:["٨","١٢","١٦","٢٤"],a:2},
+  {q:"سلعة سعرها ١٠٠ ريال وعليها تخفيض ١٠٪، ثم أجري عليها تخفيض آخر قدره ٢٠٪؛ فما سعرها بعد التخفيض الأخير.",c:["٧٠ ريالًا","٧٢ ريالًا","٧٥ ريالًا","٨٠ ريالًا"],a:1},
+  {q:"الشكل التالي في هذا النمط:",fig:trT4DiceRow(),c:[trT4DieOpt(0),trT4DieOpt(1),trT4DieOpt(2),trT4DieOpt(3)],a:1},
+  {q:"قمنا بوضع ٥٠ مكعبًا على شكل ٥ صفوف فوق بعضها، ثم قمنا بطلاء الشكل الناتج باستثناء القاعدة. فكم عدد المكعبات التي تم طلاؤها من ٣ أوجه فقط؟",c:["١٦","٢١","٢٤","٢٦"],a:0},
+  {q:"إذا تم تسخين الماء في الأوعية الثلاثة لمدة خمس دقائق، أي وعاء سيكون أعلى درجة حرارة؟",fig:trT4Beakers(),c:['<bdi dir="ltr">A</bdi>','<bdi dir="ltr">B</bdi>','<bdi dir="ltr">C</bdi>',"لا يمكن معرفة ذلك"],a:0},
+  {q:"(زينة وحلوة وفلة) ٣ أفراس، إذا كان وزن زينة أكبر من حلوة، ووزن فلة أقل من حلوة، فأي العبارات التالية صحيحة؟",c:["وزن زينة أكبر من وزن فلة.","وزن زينة أصغر من وزن فلة.","وزن فلة أكبر من وزن حلوة.","وزن حلوة أكبر من وزن زينة."],a:0},
+  {q:"إذا كان لدينا ١٨ مقعدًا موزعة على ثلاثة صفوف وكان كل صف يزيد عن الذي قبله بمقعد واحد فقط، فكم عدد المقاعد في أصغر الصفوف؟",c:["٨","٦","٥","٤"],a:2},
+  {sec:"الأسئلة الثلاثة الآتية تتعلق بالشكل البياني أدناه — الرسم البياني الآتي يبين مستوى الإصابة بين مستخدمي حزام الأمان وغير مستخدميه في إحدى المناطق:",q:"أعلى فرق بين عدد مستخدمي الحزام وغير مستخدمي الحزام كان في عام؟",fig:trT4Graph(),c:["١٤٢٢","١٤٢٣","١٤٢٤","١٤٢٥"],a:3},
+  {q:"الفرق بين متوسط مستخدمي الحزام وغير مستخدمي الحزام في عامي ١٤٢٤ و١٤٢٥ بلغ:",fig:trT4Graph(),c:["٤٠","٣٥","٣٠","٢٥"],a:1},
+  {q:"بلغ عدد مستخدمي الحزام في عام ١٤٢٢ نصف عدد مستخدمي الحزام في عام:",fig:trT4Graph(),c:["١٤٢٢","١٤٢٣","١٤٢٤","١٤٢٥"],a:2},
+  {q:"جرى أحمد حول الحديقة في الشكل المقابل ثلاث مرات، فكم المسافة التي قطعها بالمتر؟",fig:trT4Tri14(),c:["١٢","٢١","٣٠","٣٦"],a:3},
+  {q:'إذا تصادمت العربتان <bdi dir="ltr">(A)</bdi> ، <bdi dir="ltr">(B)</bdi>، فأيهما سيصل أولًا إلى <bdi dir="ltr">(C)</bdi> علمًا بأنهما تسيران بنفس السرعة والمسافة إلى <bdi dir="ltr">(C)</bdi> متساوية.',fig:trT4Road(),c:['<bdi dir="ltr">A</bdi>','<bdi dir="ltr">B</bdi>','<bdi dir="ltr">(A)</bdi> ، <bdi dir="ltr">(B)</bdi> معًا',"لا توجد معلومات كافية."],a:0},
+  {sec:"تلي كل جملة من هذه الجمل أربعة خيارات، أحدُها يكمل الفراغ أو الفراغات في الجملة إكمالًا صحيحًا، اختر منها الإجابة الصحيحة.",q:"نشر اللغة العربية ........ عظيمة ومسؤولية جسيمة، وبخاصة في هذا العصر الذي تواجه فيه ........ فكريًا.",c:["مهمة – طلبًا.","ولاية – تحديًا.","رسالة – غزوًا.","بضاعة – زحفًا."],a:2},
+  {q:"ساعد ........ العرب والمسلمون في النهوض بالحضارة ........ .",c:["الفاتحون – الإسلامية.","العلماء – الإنسانية.","العمال – الطبية.","الأدباء – الغربية."],a:1},
+  {q:"الإنسان الحقيقي ........ وطنه، ويعمل على ........ وتقدمه.",c:["يُحارب – تحريره.","يُقدر – تدميره.","ينمو – تعليمه.","يُحب – رفعته."],a:3},
+  {q:"أوجد الحد التالي في النمط: ١١ ، ٨ ، ١٣ ، ١٦ ، ١٥ ، ٣٢ ، ١٧ ، ........",c:["٦٤","٥٥","٣٥","٢٢"],a:0},
+  {q:"املأ الفراغ بما يناسبه من الخيارات.",fig:trGrid([["١","١٢"],["شهر","؟"]]),c:["يوم.","أسبوع.","سنة.","عقد."],a:2},
+  {sec:"حدّد الكلمة التي تملأ الفراغ لتعطي علاقةً مشابهةً لما في داخل الصندوق الأيمن.",q:"",fig:'<div style="display:flex;gap:20px;align-items:center;justify-content:center;font-weight:700"><div class="tr-grid" style="line-height:2.2"><div><span>١٠٠</span><span>٧٥</span></div></div><div style="font-size:22px">:</div><div class="tr-grid" style="line-height:2.2"><div><span>'+trT4Pie(0,360,8,"#BE185D",70)+'</span><span style="color:#B91C1C">؟</span></div></div></div>',c:[trT4PieOpt(0),trT4PieOpt(1),trT4PieOpt(2),trT4PieOpt(3)],a:3},
+  {q:"",fig:trGrid([["خيمة","عمود"],["دِين","؟"]]),c:["صلاة","صدقة","وضوء","حج"],a:0},
+  {q:"",fig:trGrid([["جملة","فقرة"],["؟","محيط"]]),c:["نهر","بحر","بحيرة","جدول"],a:1},
+  {q:"",fig:trGrid([["يد","بطش"],["لسان","؟"]]),c:["كلام","فم","لمز","تذوق"],a:2},
+  {q:"أحمد وعائلته مسافرين، وجدوا صالة المطار مزدحمة، فما السبب؟",c:["هناك عاصفة جوية.","بدء الإجازة الصيفية.","تأخر موعد الرحلات القادمة.","تعطل أجهزة الجوازات في المطار."],a:3}
 ]}];
 let trialEx=null,trialIdx=0,trialSel=-1,trialRes=[],trialShownAt=0,trialDone=false;
 function goTrialMenu(){mode="trialMenu";window.scrollTo(0,0);render()}
