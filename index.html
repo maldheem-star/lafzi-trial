@@ -151,6 +151,7 @@
   .tr-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;font-size:15px}
   .tr-fr i{font-style:normal;border-bottom:1.5px solid currentColor;padding:0 4px}
   .tr-fr b{font-weight:700}
+  .tr-skip .btn{display:block;width:100%}
   .tr-sec{background:#FEF9C3;border:1px solid #FDE68A;color:#713F12;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.9;margin-bottom:12px}
   .tr-num{background:#BE185D;color:#fff;border-radius:50%;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
   .tr-q{font-size:16.5px;font-weight:600;line-height:2;color:#1E293B;flex:1}
@@ -20882,6 +20883,28 @@ const TRIAL_EXAMS=[{id:"t1",name:"الاختبار الأول",
   {q:"أحمد وعائلته مسافرين، وجدوا صالة المطار مزدحمة، فما السبب؟",c:["هناك عاصفة جوية.","بدء الإجازة الصيفية.","تأخر موعد الرحلات القادمة.","تعطل أجهزة الجوازات في المطار."],a:3}
 ]}];
 let trialEx=null,trialIdx=0,trialSel=-1,trialRes=[],trialShownAt=0,trialDone=false;
+// ٥ ديسمبر: «ما تركتِه» في شاشة النتيجة **باسم النوع فقط** (لا نصّ السؤال ولا الجواب) ثم زرٌّ لتقوية
+// النوع المطابق — أسئلةٌ مولَّدة جديدة لا أسئلة الاختبار، فلا ينكشف المفتاح (قرار ٢٥ نوفمبر باقٍ).
+// الربط **يدويٌّ بتطابق الطريقة** مع موضوعٍ في FADE_TOPICS؛ ما لا موضوعَ مطابقاً له يُترك بلا ربط
+// (كمّ أُسقط من ١٠٠: ٣٠ مربوط)، فلا يُخترع له زرٌّ. المفتاح: رقم السؤال في الاختبار (١…٢٥).
+const TRIAL_FADE={
+  t1:{6:"logic",12:"analogy",13:"analogy",14:"analogy",15:"analogy",22:"unreal",23:"unreal",24:"unreal"},
+  t2:{1:"ratiopart",4:"percent",6:"median",12:"analogy",13:"analogy",14:"unreal",15:"unreal",21:"logic",22:"logic"},
+  t3:{2:"cube",4:"ratiopart",15:"analogy",16:"analogy",17:"analogy",20:"reading",21:"reading",22:"logic"},
+  t4:{9:"logic",21:"analogy",22:"analogy",23:"analogy",24:"analogy"}
+};
+function trialSkipped(){ // {byTopic:{key:[أرقام]}, unmapped:[أرقام]} للجلسة الجارية
+  const ex=trialEx,m=TRIAL_FADE[ex.id]||{},o={byTopic:{},unmapped:[]};
+  trialRes.forEach(function(sel,i){if(sel!==-1)return;const k=m[i+1];
+    if(k)(o.byTopic[k]=o.byTopic[k]||[]).push(i+1);else o.unmapped.push(i+1)});
+  return o;
+}
+function trialFadeGo(key){
+  const ex=trialEx,sk=trialSkipped(),nums=(sk.byTopic[key]||[]);
+  try{logAnswer("trial",ex.id+"_skipfade",null,"طلبت تدريب النوع بعد الترك · "+key+" · أسئلة "+nums.map(toAr).join("،"),
+    ex.id+"_skipfade_"+key,null)}catch(e){}
+  startFade(key);
+}
 function goTrialMenu(){mode="trialMenu";window.scrollTo(0,0);render()}
 function startTrial(id){
   trialEx=TRIAL_EXAMS.filter(function(e){return e.id===id})[0];if(!trialEx)return goTrialMenu();
@@ -20913,6 +20936,15 @@ function renderTrialMenu(){
   <div class="modes">${TRIAL_EXAMS.map(function(e){return `<button class="mode full" style="background:#7C3AED;border-color:#7C3AED" onclick="startTrial('${e.id}')">
     <span class="m-name">📝 ${e.name}</span><div class="m-sub">${toAr(e.items.length)} سؤالاً — ${e.items.filter(function(x){return x.unsure}).length?toAr(e.items.filter(function(x){return x.unsure}).length)+" منها مفتاحُه اجتهادٌ لا من الكتاب":"بمفتاح الكتاب"}</div></button>`}).join("")}</div>`;
 }
+function trialSkipHTML(){
+  const sk=trialSkipped(),keys=Object.keys(sk.byTopic),nAll=keys.reduce(function(n,k){return n+sk.byTopic[k].length},0)+sk.unmapped.length;
+  if(!nAll)return"";
+  const rows=keys.map(function(k){const t=FADE_TOPICS.filter(function(x){return x.key===k})[0];if(!t)return"";
+    return `<button class="btn" style="background:#F5F3FF;color:#4C1D95;border:1px solid #C4B5FD;margin:6px 0;text-align:right" onclick="trialFadeGo('${k}')">${t.icon} ${t.label} — تدرّبي <span style="opacity:.7">(${toAr(sk.byTopic[k].length)})</span></button>`}).join("");
+  return `<div class="tr-skip" style="background:#FAF5FF;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.9;color:#4C1D95">
+    تركتِ <b>${toAr(nAll)}</b> ${nAll===1?"سؤالاً":"أسئلة"} بلا إجابة.${rows?" هذه أنواعُها — اختاري ما تريدين التدرّب عليه:":""}${rows}
+    ${sk.unmapped.length?`<div style="color:#64748B;margin-top:6px">${toAr(sk.unmapped.length)} منها ليس لها تدريبٌ جاهز بعد.</div>`:""}</div>`;
+}
 function renderTrialResult(){
   const ex=trialEx,sure=[],uns=[];
   ex.items.forEach(function(it,i){
@@ -20923,6 +20955,7 @@ function renderTrialResult(){
   app.innerHTML=`<div class="card">
     <div class="score-row"><span class="score-big" style="color:#7C3AED">${toAr(sum(sure))}</span><span class="score-total">/ ${toAr(sure.length)}</span><span class="score-pct">${uns.length?"مفتاحٌ مؤكَّد":"الدرجة"}</span></div>
     ${uns.length?`<div style="color:#64748B;font-size:14px;margin-bottom:12px">والاجتهاديّة (${toAr(uns.length)}): ${toAr(sum(uns))} من ${toAr(uns.length)} — مفتاحُها من حلّي لا من الكتاب، فلا تُحتسب مؤكَّدة.</div>`:""}
+    ${trialSkipHTML()}
     <button class="btn" style="background:#7C3AED" onclick="startTrial('${ex.id}')">🔁 أعيدي الاختبار</button>
     <button class="link-btn" onclick="goTrialMenu()">→ اختبار موهبة تجريبي</button>
     <button class="link-btn" onclick="home()">→ الرئيسية</button></div>`;
