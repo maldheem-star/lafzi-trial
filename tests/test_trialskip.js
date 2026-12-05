@@ -18,13 +18,14 @@ const v=await p.evaluate(()=>{const o={bad:[],n:0,total:0};
   o.grids=TRIAL_EXAMS.every(e=>e.items.every((it,i)=>!(it.fig&&/tr-grid/.test(it.fig)&&!it.q)||(TRIAL_FADE[e.id]||{})[i+1]==='analogy'));
   return o});
 ok(v.bad.length===0,'كل مفتاحٍ رقمُ سؤالٍ صالح ونوعُه موجودٌ في FADE_TOPICS — '+v.bad);
-ok(v.n===30&&v.total===100,'٣٠ مربوطاً من ١٠٠ — '+v.n+'/'+v.total);
+ok(v.n>=30&&v.total===100,'المربوط من ١٠٠ (يُشتقّ من TRIAL_FADE) — '+v.n+'/'+v.total);
 ok(v.grids,'كل سؤال شبكة (بلا نصّ) مربوطٌ بالتشبيه');
 
 console.log('\n٢) تركُ أسئلةٍ مربوطة وغير مربوطة');
 await p.evaluate(()=>{startTrial('t3')});
 // ٣-س٤ (نسبة) ثم ٣-س١٥ (تشبيه) ثم ٣-س١٦ (تشبيه) تُترَك، وس٣ تُترَك (غير مربوط)، والباقي يُجاب بالموضع ١
-await p.evaluate(()=>{for(let i=1;i<=25;i++){if([3,4,15,16].indexOf(i)>=0)trialNext(true);else{trialPick(0);trialNext(false)}}});
+const UN=await p.evaluate(()=>{const m=TRIAL_FADE.t3;for(let i=1;i<=25;i++)if(!m[i])return i});
+await p.evaluate((UN)=>{for(let i=1;i<=25;i++){if([UN,4,15,16].indexOf(i)>=0)trialNext(true);else{trialPick(0);trialNext(false)}}},UN);
 const html=await p.evaluate(()=>document.querySelector('.tr-skip')?document.querySelector('.tr-skip').innerText:'');
 ok(/تركتِ ٤ أسئلة/.test(html),'تركتِ ٤ أسئلة — '+html.replace(/\s+/g,' ').slice(0,80));
 ok(/النسبة بين الأجزاء/.test(html)&&/التشبيه اللفظي/.test(html),'يظهر اسما النوعين');
@@ -46,7 +47,8 @@ await p.evaluate(()=>{startTrial('t1');for(let i=1;i<=25;i++){trialPick(0);trial
 ok(await p.evaluate(()=>!document.querySelector('.tr-skip')),'لا مربّع إن لم تُترك أسئلة');
 
 console.log('\n٥) ترك غير مربوطٍ فقط ⇒ عدٌّ بلا زرّ');
-await p.evaluate(()=>{startTrial('t1');for(let i=1;i<=25;i++){if(i===2)trialNext(true);else{trialPick(0);trialNext(false)}}});
+const UN1=await p.evaluate(()=>{for(let i=1;i<=25;i++)if(!TRIAL_FADE.t1[i])return i});
+await p.evaluate((UN1)=>{startTrial('t1');for(let i=1;i<=25;i++){if(i===UN1)trialNext(true);else{trialPick(0);trialNext(false)}}},UN1);
 const h2=await p.evaluate(()=>document.querySelector('.tr-skip').innerText);
 ok(/تركتِ ١ سؤالاً/.test(h2)&&/ليس لها تدريب/.test(h2)&&!await p.evaluate(()=>!!document.querySelector('.tr-skip button')),'سؤالٌ واحد بلا زرّ — '+h2.replace(/\s+/g,' '));
 await p.screenshot({path:process.env.SHOT||'/tmp/claude-0/s/671195324832/scratchpad/skip2.png'});

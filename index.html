@@ -2034,6 +2034,12 @@ const FADE_TOPICS=[
   // ٢٨ نوفمبر (اختبار موهبة تجريبي ٣، الجلسة الأولى ١١/٢٥، وكرّرت ١٣ إجابةً خاطئة بعينها في جلستين): النسبة ٥:٦ (س٤) والتشبيه اللفظي (س١٥–١٧)
   {key:"ratiopart",icon:"🍰",label:"النسبة بين الأجزاء",sub:"نموذج الأشرطة: وحدة الجزء = المجموع ÷ عدد الأجزاء"},
   {key:"analogy",icon:"🔗",label:"التشبيه اللفظي",sub:"نصف العلاقة بجملةٍ ثم نجرّبها على كل خيار"},
+  // ٥ ديسمبر: أنواعٌ حسابية لأسئلةٍ متروكة/ثابتة الخطأ في اختبار موهبة تجريبي لم يكن لها تدريب
+  {key:"workdays",icon:"👷",label:"العمّال والأيام",sub:"العمل الكلّي ثابت: العمّال × الأيام"},
+  {key:"decdiv",icon:"➗",label:"القسمة العشرية",sub:"نضرب في ١٠٠ ثم نقسم ونُسقط الباقي"},
+  {key:"consec",icon:"🔢",label:"الأعداد المتتالية",sub:"الوسط = المجموع ÷ العدد، ثم نرجع للأصغر"},
+  {key:"altseq",icon:"🔀",label:"النمط المتناوب",sub:"نفصل المواضع الفردية عن الزوجية"},
+  {key:"cubefit",icon:"📦",label:"مكعّباتٌ في صندوق",sub:"نقسم كل بُعدٍ ونُسقط الباقي ثم نضرب"},
 ];
 // مصطلحات مفتاحية بالإنجليزية لكل نوع تقوية — تظهر كشرائح صوتية فوق كل سؤال بغضّ النظر عن المرحلة،
 // عشان تبني مفردات إنجليزية حقيقية (رياضيات/هندسة/منطق) بدل ترجمة الجملة كاملة
@@ -2058,6 +2064,11 @@ const FADE_TERMS={
   unreal:[{ar:"مقدمة",en:"premise"},{ar:"نتيجة",en:"conclusion"},{ar:"منطق",en:"logic"}],
   ratiopart:[{ar:"نسبة",en:"ratio"},{ar:"جزء",en:"part"},{ar:"مجموع",en:"total"}],
   analogy:[{ar:"تشبيه",en:"analogy"},{ar:"علاقة",en:"relationship"}],
+  workdays:[{ar:"عمّال",en:"workers"},{ar:"أيام",en:"days"},{ar:"عكسي",en:"inverse"}],
+  decdiv:[{ar:"قسمة",en:"division"},{ar:"عشري",en:"decimal"},{ar:"باقي",en:"remainder"}],
+  consec:[{ar:"متتالية",en:"consecutive"},{ar:"مجموع",en:"sum"},{ar:"وسط",en:"middle"}],
+  altseq:[{ar:"نمط",en:"pattern"},{ar:"متتالية",en:"sequence"},{ar:"قاعدة",en:"rule"}],
+  cubefit:[{ar:"مكعّب",en:"cube"},{ar:"حجم",en:"volume"},{ar:"بُعد",en:"dimension"}],
   shaded:[{ar:"مساحة",en:"area"},{ar:"مظلّل",en:"shaded"}],
   perim:[{ar:"محيط",en:"perimeter"},{ar:"مستطيل",en:"rectangle"},{ar:"مربّع",en:"square"}],
   anglesum:[{ar:"زاوية",en:"angle"},{ar:"مثلث",en:"triangle"},{ar:"خط مستقيم",en:"straight line"}],
@@ -2911,6 +2922,135 @@ function fadeMakePrismSurf(){
     caption:`ل = الطول، ع = العرض، ن = الارتفاع`,
     q:`منشور رباعي طوله ${toAr(l)} سم وعرضه ${toAr(w)} سم وارتفاعه ${toAr(h)} سم. ما مساحة سطحه الكلّية؟`};
 }
+// ===== خمسة أنواعٍ حسابية من أسئلةٍ متروكة/ثابتة الخطأ في اختبار موهبة تجريبي — ٥ ديسمبر =====
+// طلب صاحب المشروع: «حط لها تدريبات» للأسئلة المتروكة التي لا تدريب لها. (هيا لم تفتح التقوية منذ ٢٤ نوفمبر لأنه
+// طلب منها التركيز على الاختبارات — فغيابُ الاستعمال لا يدلّ على رفضها.) المعايير المنشورة حيث وُجدت، وإلا قيل:
+//  · workdays — التناسب العكسي بثابتِ «العامل-يوم» (طريقة الوحدة / unitary method في مناهج التناسب؛ CCSS 6.RP.A.3).
+//    المموّهات: **التناسب الطردي** (عكس العلاقة)، و«العمل الكلّي» نفسُه بلا قسمة، و«الفرق» بدل النسبة.
+//  · decdiv — القسمة العشرية بضرب المقسوم والمقسوم عليه في ١٠ⁿ لتصيرا صحيحين (CCSS 6.NS.B.3). والسؤال «كم كوباً ممتلئاً»
+//    يتطلّب إسقاط الباقي. المموّهات: التقريب لأعلى، وإزاحة الفاصلة (×١٠)، ونقص واحد.
+//  · consec — أعدادٌ صحيحة متتالية: الوسط = المجموع ÷ العدد (للعدد الفردي). المموّهات: ذكر الوسط جواباً للأصغر، والأكبر، والتفاوت.
+//  · altseq — النمط المتناوب (سلسلتان متداخلتان): **لا معيارَ منشوراً واحداً**؛ الطريقة المعتمدة في تدريب الاستدلال العددي هي
+//    فصل المواضع الفردية عن الزوجية ثم قاعدةُ كلٍّ على حدة.
+//  · cubefit — كم مكعباً يتّسع له متوازي مستطيلات: يُقسَم كل بُعدٍ على حرف المكعب **ويُسقَط الباقي** (لا تُقطَع المكعبات)
+//    ثم تُضرَب الأعداد الثلاثة (فكرة «تعبئة الوحدات» في CCSS 5.MD.C.3–5). المموّهات: حجمٌ ÷ حجم المكعب، والتقريب لأعلى لكل بُعد.
+// وكلّها أسئلةٌ مولَّدة بأرقامٍ جديدة؛ ولا يُولَّد سؤالٌ بأرقام الاختبار نفسها (حارسٌ في كلٍّ منها).
+const _dec=function(h){return toAr((h/100).toString()).replace(".","٫")}; // مئويّات ⇐ عددٌ عشريّ عربي
+function _distinct4(ans,d){const a=[ans].concat(d);return new Set(a).size===4&&a.every(function(x){return Number.isFinite(x)&&x>0})}
+function fadeMakeWorkDays(){
+  const kind=pick(["invW","invD","comp","compD"]);
+  if(kind==="invW"||kind==="invD"){
+    const W1=rand(3,9),D1=rand(6,20),T=W1*D1;
+    // نختار الطرف الجديد قاسماً للمجموع ≠ الحالي
+    const cands=[];for(let x=2;x<=40;x++)if(T%x===0&&x!==(kind==="invW"?D1:W1)&&T/x<=60)cands.push(x);
+    if(!cands.length)return fadeMakeWorkDays();
+    const x=pick(cands),ans=T/x;
+    if(kind==="invW"){ // الأيام الجديدة x ⇐ العمّال
+      if(W1===4&&D1===18&&x===12)return fadeMakeWorkDays();
+      const dir=W1*x/D1,d=[Number.isInteger(dir)?dir:W1+x,T,W1+Math.abs(D1-x)*(x<D1?1:-1)];
+      if(!_distinct4(ans,d))return fadeMakeWorkDays();
+      return{kind:"workdays",ans,prompt:"كم عدد العمّال؟",distractors:d,
+        steps:[`العمل كلّه ثابت = عدد العمّال × الأيام = ${toAr(W1)} × ${toAr(D1)} = ${toAr(T)} «عامل-يوم»`,
+          `الأيام أقلّ ⇒ نحتاج عمّالاً أكثر (علاقةٌ عكسية)`,`عدد العمّال = ${toAr(T)} ÷ ${toAr(x)} = ${toAr(ans)}`],
+        ruleTxt:`العمّال والأيام علاقةٌ عكسية: العمل الكلّي = العمّال × الأيام ثابت — اقسمي الثابت على المعطى الجديد`,
+        q:`يستطيع ${toAr(W1)} عمّالٍ إنجاز عملٍ في ${toAr(D1)} يوماً. فكم عاملاً يُنجزونه في ${toAr(x)} ${x<=10?"أيام":"يوماً"}؟`};
+    }
+    const dir=D1*x/W1,d=[Number.isInteger(dir)?dir:D1+x,T,D1+Math.abs(W1-x)*(x<W1?1:-1)];
+    if(!_distinct4(ans,d))return fadeMakeWorkDays();
+    return{kind:"workdays",ans,prompt:"كم يوماً؟",distractors:d,
+      steps:[`العمل كلّه ثابت = ${toAr(W1)} × ${toAr(D1)} = ${toAr(T)} «عامل-يوم»`,`العمّال أكثر ⇒ أيامٌ أقلّ (علاقةٌ عكسية)`,`الأيام = ${toAr(T)} ÷ ${toAr(x)} = ${toAr(ans)}`],
+      ruleTxt:`العمّال والأيام علاقةٌ عكسية: العمل الكلّي = العمّال × الأيام ثابت — اقسمي الثابت على المعطى الجديد`,
+      q:`يُنجز ${toAr(W1)} عمّالٍ عملاً في ${toAr(D1)} يوماً. فكم يوماً يحتاج ${toAr(x)} عمّالٍ لإنجازه؟`};
+  }
+  // مركّب: إنتاج = معدّل × عمّال × أيام
+  const r=pick([2,3,4,5,6]),W1=rand(2,6),D1=rand(2,6),W2=rand(2,9),D2=rand(2,9);
+  const P1=r*W1*D1,P2=r*W2*D2;
+  if(W1===W2||D1===D2||(W1===4&&D1===5&&P1===100)||(W1===3&&D1===5&&P1===4))return fadeMakeWorkDays();
+  if(kind==="comp"){
+    const d=[W1*P2/P1>0&&Number.isInteger(W1*P2/P1)?W1*P2/P1:W2+1,Math.round(P2/D2),W2+(D1-D2>0?D1-D2:1)];
+    if(!_distinct4(W2,d))return fadeMakeWorkDays();
+    return{kind:"workdays",ans:W2,prompt:"كم عاملاً؟",distractors:d,
+      steps:[`إنتاج العامل في اليوم الواحد = ${toAr(P1)} ÷ (${toAr(W1)} × ${toAr(D1)}) = ${toAr(r)} قطعة`,
+        `المطلوب ${toAr(P2)} قطعةً في ${toAr(D2)} أيام ⇒ في اليوم ${toAr(P2)} ÷ ${toAr(D2)} = ${toAr(P2/D2)}`,
+        `العمّال = ${toAr(P2/D2)} ÷ ${toAr(r)} = ${toAr(W2)}`],
+      ruleTxt:`أوجدي إنتاج العامل في اليوم الواحد أولاً (الإنتاج ÷ العمّال ÷ الأيام)، ثم ما يلزم من عمّالٍ = الإنتاج اليوميّ المطلوب ÷ إنتاج العامل`,
+      q:`يحتاج مصنعٌ إلى ${toAr(W1)} عمّالٍ لمدّة ${toAr(D1)} أيامٍ لإنتاج ${toAr(P1)} قطعة. فكم عاملاً يحتاج لإنتاج ${toAr(P2)} قطعةً في ${toAr(D2)} أيام؟`};
+  }
+  const d=[Math.round(D1*P2/P1)>0?Math.round(D1*P2/P1):D2+1,W2*D1,D2+(W1>W2?1:2)];
+  if(!_distinct4(D2,d))return fadeMakeWorkDays();
+  return{kind:"workdays",ans:D2,prompt:"كم يوماً؟",distractors:d,
+    steps:[`إنتاج العامل في اليوم الواحد = ${toAr(P1)} ÷ (${toAr(W1)} × ${toAr(D1)}) = ${toAr(r)} قطعة`,
+      `${toAr(W2)} عمّالٍ ينتجون في اليوم ${toAr(W2)} × ${toAr(r)} = ${toAr(W2*r)} قطعة`,`الأيام = ${toAr(P2)} ÷ ${toAr(W2*r)} = ${toAr(D2)}`],
+    ruleTxt:`أوجدي إنتاج العامل في اليوم الواحد أولاً، ثم إنتاج العمّال الجدد في اليوم، ثم الأيام = المطلوب ÷ الإنتاج اليوميّ`,
+    q:`ينتج ${toAr(W1)} عمّالٍ ${toAr(P1)} قطعةً في ${toAr(D1)} أيام. فكم يوماً يحتاج ${toAr(W2)} عمّالٍ لإنتاج ${toAr(P2)} قطعة؟`};
+}
+function fadeMakeDecDiv(){
+  const B=pick([20,25,30,40,50,60,75]),k=rand(3,12),rem=rand(1,B-1),A=B*k+rem; // مئويّات
+  if(A===225&&B===30)return fadeMakeDecDiv();
+  const ans=k,d=[k+1,k*10,k-1];
+  if(!_distinct4(ans,d))return fadeMakeDecDiv();
+  const T=pick([
+    {q:`غلّايةٌ سعتها ${_dec(A)} لتراً، وسعة الكوب الواحد ${_dec(B)} لتر. فكم كوباً ممتلئاً يمكن إعداده؟`,w:"كوبٍ"},
+    {q:`شريطٌ طوله ${_dec(A)} متراً، يُقصّ منه قطعٌ طول الواحدة ${_dec(B)} متر. فكم قطعةً كاملةً يمكن قصّها؟`,w:"قطعةٍ"},
+    {q:`خزّانٌ فيه ${_dec(A)} لتراً، وتُعبَّأ منه عبواتٌ سعة الواحدة ${_dec(B)} لتر. فكم عبوةً ممتلئةً تُعبَّأ؟`,w:"عبوةٍ"}]);
+  return{kind:"decdiv",ans,prompt:"كم العدد؟",distractors:d,
+    steps:[`نضرب العددين في ١٠٠ لنتخلّص من الفاصلة: ${_dec(A)} ⇒ ${toAr(A)}، و${_dec(B)} ⇒ ${toAr(B)}`,
+      `نقسم: ${toAr(A)} ÷ ${toAr(B)} = ${toAr(k)} والباقي ${toAr(rem)}`,
+      `الباقي ${toAr(rem)} لا يكفي لتمام ${T.w}، فنُسقطه: الجواب ${toAr(k)}`],
+    ruleTxt:`اضربي العددين في ١٠ أو ١٠٠ حتى يصيرا صحيحين، ثم اقسمي — وإن كان المطلوب «كاملاً/ممتلئاً» فأسقطي الباقي ولا تقرّبي لأعلى`,
+    q:T.q};
+}
+function fadeMakeConsec(){
+  if(pick([0,1])){
+    const n=pick([3,5]),m=rand(2,20),S=n*m,ans=m-(n-1)/2;
+    if(n===3&&S===18)return fadeMakeConsec();
+    const d=[m,ans+n-1,ans-1];
+    if(!_distinct4(ans,d))return fadeMakeConsec();
+    const w=n===3?"ثلاثة":"خمسة";
+    return{kind:"consec",ans,prompt:"كم العدد المطلوب؟",distractors:d,
+      steps:[`الأعداد متتالية (يزيد كلٌّ عن الذي قبله بواحد) ⇒ <b>الوسط = المجموع ÷ ${toAr(n)}</b>`,`${toAr(S)} ÷ ${toAr(n)} = ${toAr(m)} هو الأوسط`,
+        `الأصغر ${toAr((n-1)/2)} ${(n-1)/2===1?"خطوةٍ":"خطواتٍ"} قبل الوسط:<br>${toAr(m)} − ${toAr((n-1)/2)} = ${toAr(ans)}`],
+      ruleTxt:`في الأعداد المتتالية (عددها فردي): الوسط = المجموع ÷ العدد، ثم ارجعي من الوسط للأصغر خطوةً خطوة`,
+      q:`${w} أعدادٍ صحيحةٍ متتالية مجموعها ${toAr(S)}. ما أصغر هذه الأعداد؟`};
+  }
+  const a=rand(5,40); // ستّة أعدادٍ: a..a+5
+  const last=(a+3)+(a+4)+(a+5);if(last===324)return fadeMakeConsec();
+  const ans=last-9,d=[last-3,last-6,last/3];
+  if(!_distinct4(ans,d))return fadeMakeConsec();
+  return{kind:"consec",ans,prompt:"كم المجموع؟",distractors:d,
+    steps:[`كل عددٍ من الثلاثة الأخيرة أكبر من نظيره في الثلاثة الأولى بـ <b>٣</b> (الأول مع الرابع، والثاني مع الخامس…)`,
+      `فالفرق بين المجموعين = ٣ × ٣ = ٩`,`المجموع المطلوب = ${toAr(last)} − ٩ = ${toAr(ans)}`],
+    ruleTxt:`قارني الأعداد بنظائرها: كلٌّ من الثلاثة الأخيرة أكبر بـ٣ من نظيره، فالمجموع أكبر بـ٣×٣ = ٩`,
+    q:`ستّة أعدادٍ صحيحةٍ متتالية، مجموع الثلاثة الأخيرة منها ${toAr(last)}. فما مجموع الثلاثة الأولى؟`};
+}
+function fadeMakeAltSeq(){
+  const s1=rand(3,15),d1=rand(2,4),s2=rand(2,5),mul=pick([2,3]);
+  const odd=[0,1,2,3].map(function(i){return s1+d1*i}),even=[0,1,2,3].map(function(i){return s2*Math.pow(mul,i)});
+  if(odd[0]===11&&d1===2&&even[0]===8)return fadeMakeAltSeq();
+  const shown=[odd[0],even[0],odd[1],even[1],odd[2],even[2],odd[3]],ans=even[3];
+  const d=[even[2]+d1,odd[3]+d1,even[2]+(even[2]-even[1])];
+  if(!_distinct4(ans,d)||ans>400)return fadeMakeAltSeq();
+  return{kind:"altseq",ans,prompt:"ما العدد التالي؟",distractors:d,
+    steps:[`النمط متناوب: نفصل المواضع الفردية عن الزوجية — الفردية: ${toAr(odd.slice(0,4).join("، "))}، والزوجية: ${toAr(even.slice(0,3).join("، "))}`,
+      `الفردية تزيد ${toAr(d1)} في كل مرّة، والزوجية تُضرب في ${toAr(mul)}`,
+      `الموضع الثامن زوجيّ ⇒ ${toAr(even[2])} × ${toAr(mul)} = ${toAr(ans)}`],
+    ruleTxt:`إذا لم تنفع القاعدة على الأعداد المتجاورة فافصلي المواضع الفردية عن الزوجية وابحثي عن قاعدةٍ لكلٍّ منهما`,
+    // كل حدٍّ في خانةٍ مستقلّة وصفٌّ LTR صريح: الأرقام الهندية تفصلها «،» تُدمَج في تشغيلةٍ واحدة وتنعكس (UAX #9)
+    q:`أوجدي الحدّ التالي في النمط:<br><span style="display:inline-flex;direction:ltr;gap:12px;font-weight:800;margin-top:6px">${shown.map(function(x){return `<span>${toAr(x)}</span>`}).join("")}<span style="border-bottom:2px solid #6366F1;min-width:26px">؟</span></span>`};
+}
+function fadeMakeCubeFit(){
+  const e=pick([2,3,4]),dims=[rand(2,5),rand(2,5),rand(2,4)].map(function(x){return x*e+rand(0,e-1)});
+  const f=dims.map(function(x){return Math.floor(x/e)}),ans=f[0]*f[1]*f[2],V=dims[0]*dims[1]*dims[2];
+  if(dims.every(function(x){return x%e===0})||ans<2)return fadeMakeCubeFit();
+  if(e===3&&dims.slice().sort().join()==="6,8,12")return fadeMakeCubeFit();
+  const d=[Math.floor(V/(e*e*e)),dims.reduce(function(p,x){return p*Math.ceil(x/e)},1),f[0]*f[1]];
+  if(!_distinct4(ans,d))return fadeMakeCubeFit();
+  return{kind:"cubefit",ans,prompt:"كم مكعباً؟",distractors:d,
+    steps:[`نقسم كل بُعدٍ على ${toAr(e)} ونُسقط الباقي (لا نقطع المكعّبات): ${toAr(dims[0])}÷${toAr(e)} ⇒ ${toAr(f[0])}، ${toAr(dims[1])}÷${toAr(e)} ⇒ ${toAr(f[1])}، ${toAr(dims[2])}÷${toAr(e)} ⇒ ${toAr(f[2])}`,
+      `نضرب الأعداد الثلاثة: ${toAr(f[0])} × ${toAr(f[1])} × ${toAr(f[2])} = ${toAr(ans)}`],
+    ruleTxt:`لا تقسمي الحجم على الحجم — قد يبقى فراغٌ لا يتّسع لمكعّب. اقسمي كل بُعدٍ على حرف المكعّب وأسقطي الباقي ثم اضربي`,
+    q:`متوازي مستطيلاتٍ أبعاده: ${toAr(dims[0])} ، ${toAr(dims[1])} ، ${toAr(dims[2])} وحدات طول. أردنا ملأه بمكعّباتٍ طول حرف الواحد منها ${toAr(e)} وحدات طول. فكم أكبر عددٍ من المكعّبات يتّسع له؟`};
+}
 function fadeMakeQuestion(){
   if(fadeTopic==="median")return fadeMakeMedian();
   if(fadeTopic==="percent")return fadeMakePercent();
@@ -2934,6 +3074,11 @@ function fadeMakeQuestion(){
   if(fadeTopic==="shaded")return fadeMakeShaded();
   if(fadeTopic==="perim")return fadeMakePerim();
   if(fadeTopic==="anglesum")return fadeMakeAngleSum();
+  if(fadeTopic==="workdays")return fadeMakeWorkDays();
+  if(fadeTopic==="decdiv")return fadeMakeDecDiv();
+  if(fadeTopic==="consec")return fadeMakeConsec();
+  if(fadeTopic==="altseq")return fadeMakeAltSeq();
+  if(fadeTopic==="cubefit")return fadeMakeCubeFit();
   return fadeMakeSeq();
 }
 // ===== مقطعُ شرحٍ يُشاهَد خطوةً خطوة — طلب صاحب المشروع، ٢٩ أغسطس =====
@@ -2954,7 +3099,7 @@ function fadeMakeQuestion(){
 const CLIP_MAKERS={seq:fadeMakeSeq,median:fadeMakeMedian,percent:fadeMakePercent,
   cube:fadeMakeCube,pyramid:fadeMakePyramid,angles:fadeMakeAngles,
   circle:fadeMakeCircle,parallelogram:fadeMakeParallelogram,triangle:fadeMakeTriangle,
-  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy};
+  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit};
 function clipTopicMeta(key){
   for(const t of FADE_TOPICS)if(t.key===key)return t;
   return null;
@@ -20886,12 +21031,12 @@ let trialEx=null,trialIdx=0,trialSel=-1,trialRes=[],trialShownAt=0,trialDone=fal
 // ٥ ديسمبر: «ما تركتِه» في شاشة النتيجة **باسم النوع فقط** (لا نصّ السؤال ولا الجواب) ثم زرٌّ لتقوية
 // النوع المطابق — أسئلةٌ مولَّدة جديدة لا أسئلة الاختبار، فلا ينكشف المفتاح (قرار ٢٥ نوفمبر باقٍ).
 // الربط **يدويٌّ بتطابق الطريقة** مع موضوعٍ في FADE_TOPICS؛ ما لا موضوعَ مطابقاً له يُترك بلا ربط
-// (كمّ أُسقط من ١٠٠: ٣٠ مربوط)، فلا يُخترع له زرٌّ. المفتاح: رقم السؤال في الاختبار (١…٢٥).
+// (٣٠ مربوطاً ثم ٣٨ بعد أنواع ٥ ديسمبر الخمسة)، فلا يُخترع له زرٌّ. المفتاح: رقم السؤال في الاختبار (١…٢٥).
 const TRIAL_FADE={
-  t1:{6:"logic",12:"analogy",13:"analogy",14:"analogy",15:"analogy",22:"unreal",23:"unreal",24:"unreal"},
-  t2:{1:"ratiopart",4:"percent",6:"median",12:"analogy",13:"analogy",14:"unreal",15:"unreal",21:"logic",22:"logic"},
-  t3:{2:"cube",4:"ratiopart",15:"analogy",16:"analogy",17:"analogy",20:"reading",21:"reading",22:"logic"},
-  t4:{9:"logic",21:"analogy",22:"analogy",23:"analogy",24:"analogy"}
+  t1:{2:"consec",6:"logic",12:"analogy",13:"analogy",14:"analogy",15:"analogy",22:"unreal",23:"unreal",24:"unreal"},
+  t2:{1:"ratiopart",2:"workdays",4:"percent",6:"median",12:"analogy",13:"analogy",14:"unreal",15:"unreal",21:"logic",22:"logic"},
+  t3:{2:"cube",3:"decdiv",4:"ratiopart",9:"workdays",15:"analogy",16:"analogy",17:"analogy",20:"reading",21:"reading",22:"logic"},
+  t4:{1:"workdays",4:"cubefit",9:"logic",10:"consec",19:"altseq",21:"analogy",22:"analogy",23:"analogy",24:"analogy"}
 };
 function trialSkipped(){ // {byTopic:{key:[أرقام]}, unmapped:[أرقام]} للجلسة الجارية
   const ex=trialEx,m=TRIAL_FADE[ex.id]||{},o={byTopic:{},unmapped:[]};
