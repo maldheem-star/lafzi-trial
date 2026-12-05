@@ -2040,6 +2040,8 @@ const FADE_TOPICS=[
   {key:"consec",icon:"🔢",label:"الأعداد المتتالية",sub:"الوسط = المجموع ÷ العدد، ثم نرجع للأصغر"},
   {key:"altseq",icon:"🔀",label:"النمط المتناوب",sub:"نفصل المواضع الفردية عن الزوجية"},
   {key:"cubefit",icon:"📦",label:"مكعّباتٌ في صندوق",sub:"نقسم كل بُعدٍ ونُسقط الباقي ثم نضرب"},
+  {key:"dice",icon:"🎲",label:"النرد المتدحرج",sub:"الوجهان المتقابلان مجموعهما ٧، والوجه الثابت هو محور الدوران"},
+  {key:"numtri",icon:"🔺",label:"أعداد المثلثات",sub:"نجرّب القاعدة على كل الأشكال المكتملة"},
 ];
 // مصطلحات مفتاحية بالإنجليزية لكل نوع تقوية — تظهر كشرائح صوتية فوق كل سؤال بغضّ النظر عن المرحلة،
 // عشان تبني مفردات إنجليزية حقيقية (رياضيات/هندسة/منطق) بدل ترجمة الجملة كاملة
@@ -2069,6 +2071,8 @@ const FADE_TERMS={
   consec:[{ar:"متتالية",en:"consecutive"},{ar:"مجموع",en:"sum"},{ar:"وسط",en:"middle"}],
   altseq:[{ar:"نمط",en:"pattern"},{ar:"متتالية",en:"sequence"},{ar:"قاعدة",en:"rule"}],
   cubefit:[{ar:"مكعّب",en:"cube"},{ar:"حجم",en:"volume"},{ar:"بُعد",en:"dimension"}],
+  dice:[{ar:"نرد",en:"dice"},{ar:"وجه",en:"face"},{ar:"دوران",en:"rotation"}],
+  numtri:[{ar:"مثلث",en:"triangle"},{ar:"قاعدة",en:"rule"},{ar:"عدد",en:"number"}],
   shaded:[{ar:"مساحة",en:"area"},{ar:"مظلّل",en:"shaded"}],
   perim:[{ar:"محيط",en:"perimeter"},{ar:"مستطيل",en:"rectangle"},{ar:"مربّع",en:"square"}],
   anglesum:[{ar:"زاوية",en:"angle"},{ar:"مثلث",en:"triangle"},{ar:"خط مستقيم",en:"straight line"}],
@@ -3051,6 +3055,65 @@ function fadeMakeCubeFit(){
     ruleTxt:`لا تقسمي الحجم على الحجم — قد يبقى فراغٌ لا يتّسع لمكعّب. اقسمي كل بُعدٍ على حرف المكعّب وأسقطي الباقي ثم اضربي`,
     q:`متوازي مستطيلاتٍ أبعاده: ${toAr(dims[0])} ، ${toAr(dims[1])} ، ${toAr(dims[2])} وحدات طول. أردنا ملأه بمكعّباتٍ طول حرف الواحد منها ${toAr(e)} وحدات طول. فكم أكبر عددٍ من المكعّبات يتّسع له؟`};
 }
+// ===== النرد المتدحرج ومثلثات الأعداد — ٥ ديسمبر (من ٤-س٦ و٤-س٢ في اختبار موهبة تجريبي) =====
+// · dice — **قاعدةٌ فيزيائية لا نمطٌ مخترَع**: في النرد القياسيّ مجموع كل وجهين متقابلين ٧. وتدحرج النرد ٩٠° حول
+//   محور الوجه الأيمن يُدير الأوجه الأربعة حوله دورةً واحدة: الأعلى الجديد = ٧ − اليسار القديم، واليسار الجديد = الأعلى القديم،
+//   والأيمن ثابت. (استُخرجت من أشكال ٤-س٦ الثلاثة ثم بُرهن أنها دورانٌ حقيقي لا مصادفة؛ الاتجاه الواحد كما في الاختبار.)
+//   المموّهات مسمّاة: عكسُ اتجاه التدحرج · تبديلٌ بلا «٧ −» · تغيّر الوجه الأيمن.
+// · numtri — **لا معيارَ منشوراً** لقواعد «العلاقة بين أعداد الشكل». الطريقة الوحيدة المعتمدة في تدريب الاستدلال الشكليّ العددي
+//   هي افتراض قاعدةٍ ثم **اختبارها على كل الأشكال المكتملة** لا على أولها. القواعد الثلاث هنا (مجموع الطرفين ÷ الرأس،
+//   مجموعهما − الرأس، حاصل ضربهما ÷ الرأس) **اجتهادٌ مني** أولاها قاعدة ٤-س٢ نفسها؛ ولا يُقبَل سؤالٌ تنطبق عليه أكثر من قاعدة.
+// ٣-س٢٥ (العجلة) **لم يُبنَ له تدريب**: مفتاح الكتاب «د» (حلقات) يخالف الهندسة المعروفة لمنحنى القلم داخل العجلة (منحنى
+// التروكويد القصير بلا حلقات)، فلا أُدرّب على ما أشكّ فيه قبل حسم صاحب المشروع.
+function fadeMakeDice(){
+  const faces=[1,2,3,4,5,6];let t,l,r,g=0;
+  do{t=pick(faces);l=pick(faces);r=pick(faces);g++}while(g<200&&(t===l||t===r||l===r||t+l===7||t+r===7||l+r===7));
+  const nx=function(a){return [7-a[1],a[0],a[2]]},f0=[t,l,r],f1=nx(f0),f2=nx(f1),f3=nx(f2);
+  if(f0[0]===2&&f0[1]===3&&f0[2]===1)return fadeMakeDice(); // بداية ٤-س٦
+  const ok=function(a){return a[0]!==a[1]&&a[0]!==a[2]&&a[1]!==a[2]&&a[0]+a[1]!==7&&a[0]+a[2]!==7&&a[1]+a[2]!==7};
+  const rev=[f2[1],7-f2[0],f2[2]],swp=[f2[1],f2[0],f2[2]],chg=[f3[0],f3[1],7-f3[2]];
+  const key=function(a){return a.join(",")},all=[f3,rev,swp,chg];
+  if(!all.every(ok)||new Set(all.map(key)).size!==4)return fadeMakeDice();
+  const T=function(a){return `أعلى ${toAr(a[0])}، يسار ${toAr(a[1])}، يمين ${toAr(a[2])}`};
+  const opts=shuffle(all.map(T));
+  const svg='<svg viewBox="0 0 440 110" width="100%" style="max-width:440px">'+trT4Die(f0[0],f0[1],f0[2],300,8)+trT4Die(f1[0],f1[1],f1[2],160,8)+trT4Die(f2[0],f2[1],f2[2],20,8)+'</svg>';
+  return{kind:"dice",frames:[f0,f1,f2,f3],choiceKind:"text",opts,ai:opts.indexOf(T(f3)),prompt:"كيف سيظهر النرد في الخطوة التالية؟",svg,
+    caption:"النرد يتدحرج في كل مرّةٍ خطوةً واحدة (الأقدم على اليمين)",
+    steps:[`نقارن النردين المتجاورين: الوجه الأيمن ثابت = ${toAr(r)}، فالتدحرج حول هذا الوجه`,
+      `من الخطوة الأولى للثانية: الأعلى ${toAr(f0[0])} صار يساراً (${toAr(f1[1])})، والأعلى الجديد ${toAr(f1[0])} = ٧ − ${toAr(f0[1])} (الوجهان المتقابلان مجموعهما ٧)`,
+      `نطبّق القاعدة نفسها على آخر نرد: الأعلى = ٧ − ${toAr(f2[1])} = ${toAr(f3[0])}، واليسار = الأعلى القديم ${toAr(f2[0])}، واليمين ثابت ${toAr(r)}`],
+    ruleTxt:`في النرد القياسيّ كل وجهين متقابلين مجموعهما ٧. اكتشفي القاعدة من النردين الأولين (ما الثابت؟ ما الذي انتقل؟) ثم طبّقيها على آخر نرد`,
+    passage:"",q:"اختاري ما يظهر في الخطوة التالية."};
+}
+function fadeMakeNumTri(){
+  const R=[
+    {k:"A",f:function(t,l,r){return (l+r)/t},txt:"(اليمين + اليسار) ÷ الرأس"},
+    {k:"B",f:function(t,l,r){return l+r-t},txt:"اليمين + اليسار − الرأس"},
+    {k:"C",f:function(t,l,r){return l*r/t},txt:"(اليمين × اليسار) ÷ الرأس"}];
+  const rule=pick(R),mk=function(){const t=rand(1,9),l=rand(2,12),r=pick([l,rand(2,12)]);return {t,l,r,m:rule.f(t,l,r)}};
+  const ex=[mk(),mk()],q3=mk();
+  const good=function(x){return Number.isInteger(x.m)&&x.m>0};
+  if(![ex[0],ex[1],q3].every(good))return fadeMakeNumTri();
+  // لا تنطبق على المثالين إلا القاعدة المقصودة
+  const fits=R.filter(function(q){return ex.every(function(e){return q.f(e.t,e.l,e.r)===e.m})});
+  if(fits.length!==1)return fadeMakeNumTri();
+  if(ex.some(function(e){return e.t===4&&e.l===10&&e.r===10})||(q3.t===7&&q3.l===7&&q3.r===7))return fadeMakeNumTri();
+  const d=R.filter(function(q){return q.k!==rule.k}).map(function(q){return q.f(q3.t,q3.l,q3.r)}).filter(function(x){return Number.isInteger(x)&&x>0&&x!==q3.m});
+  const ds=Array.from(new Set(d));while(ds.length<3){const x=q3.m+rand(1,4)*pick([1,-1]);if(x>0&&x!==q3.m&&ds.indexOf(x)<0)ds.push(x)}
+  const dd=ds.slice(0,3);if(!_distinct4(q3.m,dd))return fadeMakeNumTri();
+  const tri=function(cx,col,t,l,r,m,mc){
+    const c=function(x,y,v){return '<circle cx="'+x+'" cy="'+y+'" r="13" fill="#fff" stroke="'+col+'" stroke-width="1.6"/><text x="'+x+'" y="'+(y+5)+'" font-size="14" text-anchor="middle" font-weight="700" fill="#334155">'+v+'</text>'};
+    return '<g><polygon points="'+cx+',18 '+(cx-48)+',102 '+(cx+48)+',102" fill="none" stroke="'+col+'" stroke-width="1.8"/>'+c(cx,18,toAr(t))+c(cx-48,102,toAr(l))+c(cx+48,102,toAr(r))+'<text x="'+cx+'" y="80" font-size="18" text-anchor="middle" font-weight="800" fill="'+(mc||"#7C3AED")+'">'+m+'</text></g>'};
+  const svg='<svg viewBox="0 0 400 124" width="100%" style="max-width:400px">'+tri(334,"#9D174D",ex[0].t,ex[0].l,ex[0].r,toAr(ex[0].m))+tri(200,"#D97706",ex[1].t,ex[1].l,ex[1].r,toAr(ex[1].m))+tri(66,"#65A30D",q3.t,q3.l,q3.r,"؟","#B91C1C")+'</svg>';
+  const v=function(e){return `${toAr(e.l)} + ${toAr(e.r)} ، الرأس ${toAr(e.t)} ⇒ ${toAr(e.m)}`};
+  return{kind:"numtri",ans:q3.m,prompt:"ما العدد الذي يحلّ مكان ؟",distractors:dd,svg,
+    caption:"العدد في وسط كلّ مثلث ناتجٌ عن أعداده الثلاثة بقاعدةٍ واحدة",
+    steps:[`نجرّب قاعدةً على الشكل الأول ثم <b>نختبرها على الثاني</b> قبل أن نعتمدها`,
+      `القاعدة التي تنطبق على الشكلين: ${rule.txt} — الأول: ${v(ex[0])}، والثاني: ${v(ex[1])}`,
+      `نطبّقها على الثالث: ${rule.txt} = ${toAr(q3.m)}`],
+    ruleTxt:`افترضي قاعدةً من أعداد الشكل الأول، ثم اختبريها على الشكل الثاني؛ فإن لم تنطبق على الاثنين فجرّبي غيرها — ثم طبّقي الصحيحة على الثالث`,
+    q:`ما العدد الذي يجب وضعه مكان ؟`};
+}
 function fadeMakeQuestion(){
   if(fadeTopic==="median")return fadeMakeMedian();
   if(fadeTopic==="percent")return fadeMakePercent();
@@ -3079,6 +3142,8 @@ function fadeMakeQuestion(){
   if(fadeTopic==="consec")return fadeMakeConsec();
   if(fadeTopic==="altseq")return fadeMakeAltSeq();
   if(fadeTopic==="cubefit")return fadeMakeCubeFit();
+  if(fadeTopic==="dice")return fadeMakeDice();
+  if(fadeTopic==="numtri")return fadeMakeNumTri();
   return fadeMakeSeq();
 }
 // ===== مقطعُ شرحٍ يُشاهَد خطوةً خطوة — طلب صاحب المشروع، ٢٩ أغسطس =====
@@ -3099,7 +3164,7 @@ function fadeMakeQuestion(){
 const CLIP_MAKERS={seq:fadeMakeSeq,median:fadeMakeMedian,percent:fadeMakePercent,
   cube:fadeMakeCube,pyramid:fadeMakePyramid,angles:fadeMakeAngles,
   circle:fadeMakeCircle,parallelogram:fadeMakeParallelogram,triangle:fadeMakeTriangle,
-  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit};
+  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit,dice:fadeMakeDice,numtri:fadeMakeNumTri};
 function clipTopicMeta(key){
   for(const t of FADE_TOPICS)if(t.key===key)return t;
   return null;
@@ -3595,7 +3660,7 @@ function renderFade(){
       <div style="background:#EEF2FF;border-inline-start:4px solid #6366F1;border-radius:10px;padding:14px;font-size:16px;line-height:1.9;color:#312E81;margin-bottom:12px">${c.passage}</div>
       <div style="font-size:15px;font-weight:700;color:#334155;text-align:center">${c.q}</div>
     </div>`;
-  } else if(c.kind==="angles"||c.kind==="mirror"||c.kind==="rotate"||c.kind==="circle"||c.kind==="parallelogram"||c.kind==="triangle"||c.kind==="prismvol"||c.kind==="prismsurf"||c.kind==="clock"||c.kind==="shaded"||c.kind==="perim"||c.kind==="anglesum"){
+  } else if(c.kind==="angles"||c.kind==="mirror"||c.kind==="rotate"||c.kind==="circle"||c.kind==="parallelogram"||c.kind==="triangle"||c.kind==="prismvol"||c.kind==="prismsurf"||c.kind==="clock"||c.kind==="shaded"||c.kind==="perim"||c.kind==="anglesum"||c.kind==="dice"||c.kind==="numtri"){
     const caption=c.caption?`<div style="font-size:12px;color:#64748B;margin-top:4px">${c.caption}</div>`:"";
     seqBox=`<div style="text-align:center;background:#F8FAFC;border-radius:14px;padding:16px 10px 10px;margin-bottom:16px">
       ${c.svg}
@@ -21031,12 +21096,12 @@ let trialEx=null,trialIdx=0,trialSel=-1,trialRes=[],trialShownAt=0,trialDone=fal
 // ٥ ديسمبر: «ما تركتِه» في شاشة النتيجة **باسم النوع فقط** (لا نصّ السؤال ولا الجواب) ثم زرٌّ لتقوية
 // النوع المطابق — أسئلةٌ مولَّدة جديدة لا أسئلة الاختبار، فلا ينكشف المفتاح (قرار ٢٥ نوفمبر باقٍ).
 // الربط **يدويٌّ بتطابق الطريقة** مع موضوعٍ في FADE_TOPICS؛ ما لا موضوعَ مطابقاً له يُترك بلا ربط
-// (٣٠ مربوطاً ثم ٣٨ بعد أنواع ٥ ديسمبر الخمسة)، فلا يُخترع له زرٌّ. المفتاح: رقم السؤال في الاختبار (١…٢٥).
+// (٣٠ مربوطاً ثم ٤٠ بعد أنواع ٥ ديسمبر السبعة)، فلا يُخترع له زرٌّ. المفتاح: رقم السؤال في الاختبار (١…٢٥).
 const TRIAL_FADE={
   t1:{2:"consec",6:"logic",12:"analogy",13:"analogy",14:"analogy",15:"analogy",22:"unreal",23:"unreal",24:"unreal"},
   t2:{1:"ratiopart",2:"workdays",4:"percent",6:"median",12:"analogy",13:"analogy",14:"unreal",15:"unreal",21:"logic",22:"logic"},
   t3:{2:"cube",3:"decdiv",4:"ratiopart",9:"workdays",15:"analogy",16:"analogy",17:"analogy",20:"reading",21:"reading",22:"logic"},
-  t4:{1:"workdays",4:"cubefit",9:"logic",10:"consec",19:"altseq",21:"analogy",22:"analogy",23:"analogy",24:"analogy"}
+  t4:{1:"workdays",2:"numtri",4:"cubefit",6:"dice",9:"logic",10:"consec",19:"altseq",21:"analogy",22:"analogy",23:"analogy",24:"analogy"}
 };
 function trialSkipped(){ // {byTopic:{key:[أرقام]}, unmapped:[أرقام]} للجلسة الجارية
   const ex=trialEx,m=TRIAL_FADE[ex.id]||{},o={byTopic:{},unmapped:[]};
