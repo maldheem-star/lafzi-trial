@@ -3150,6 +3150,9 @@ function fadeMakeFracAdd(){
   if(new Set(vals.map(function(v){return v.toFixed(6)})).size!==4)return fadeMakeFracAdd();
   if(dist.some(function(t){return /^٠|\/٠/.test(t)}))return fadeMakeFracAdd();
   const opts=shuffle([ans].concat(dist));
+  const bugNames={};bugNames[dist[0]]="fr_add_denoms";   // ٢/(د١+د٢): جمعُ البسطين والمقامين معاً
+  bugNames[dist[1]]=kind==="remain"?"fr_forgot_subtract":"fr_gave_remainder";  // أعطت المجموع بلا طرح · أعطت المتبقّي بدل المجموع
+  bugNames[dist[2]]=kind==="remain"?"fr_subtract_bug_sum":"fr_two_over_larger";
   const n1=pick([["محمد","يقضي","أكل"],["خالد","يقضي","أكل"],["سارة","تقضي","أكلت"],["نورة","تقضي","أكلت"]]);
   const act=pick(FR_ACT);
   const q=kind==="remain"
@@ -3161,7 +3164,7 @@ function fadeMakeFracAdd(){
     `نحوّل كل كسرٍ إلى مقام ${Lw}:<br>١/${toAr(d1)} = ${toAr(a)}/${Lw}<br>١/${toAr(d2)} = ${toAr(b)}/${Lw}`,
     `نجمع <b>البسطين فقط</b> ونُبقي المقام:<br>${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${toAr(S)}/${Lw}<br>ولا نجمع المقامين: ٢/${toAr(d1+d2)} ليس الجواب`]
     .concat(kind==="remain"?[`اليوم كلّه واحدٌ صحيح، ونكتبه بالمقام نفسه: اليوم مقسومٌ إلى ${Lw} جزءاً فـ<br>١ = ${Lw}/${Lw}`,`المتبقّي = الكلّ − المجموع:<br>${Lw}/${Lw} − ${toAr(S)}/${Lw} = ${toAr(L-S)}/${Lw}${g>1?`<br>نختصر: ${ans}`:""}`]:(g>1?[`نختصر:<br>${toAr(S)}/${Lw} = ${ans}`]:[]));
-  return{kind:"fracadd",choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",steps,passage:"",
+  return{kind:"fracadd",bugNames,choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",steps,passage:"",
     ruleTxt:`حوّلي الكلمة إلى كسر (ربع = ١/٤ ، ثلث = ١/٣ …)، ووحّدي المقامين، ثم اجمعي البسطين فقط ولا تجمعي المقامين. وفي «المتبقّي» اطرحي المجموع من ١`,q};
 }
 // ===== المضاعف المشترك الأصغر — ٦ ديسمبر (هيا لم تعرفه في ١-س١) =====
@@ -3174,7 +3177,8 @@ function fadeMakeLcm(){
   const pool=[a*b,Math.max(a,b),2*L,a+b,L+Math.max(a,b)].filter(function(x){return x!==L&&x>0});
   const dist=Array.from(new Set(pool)).slice(0,3);if(dist.length<3)return fadeMakeLcm();
   const ctx=pick([0,1]);
-  return{kind:"lcm",ans:L,prompt:"ما العدد المطلوب؟",distractors:dist,
+  const bugNames={};[[a*b,"lcm_product"],[Math.max(a,b),"lcm_larger_number"],[2*L,"lcm_double"],[a+b,"lcm_sum"],[L+Math.max(a,b),"lcm_plus_larger"]].forEach(function(x){if(x[0]!==L&&bugNames[x[0]]==null)bugNames[x[0]]=x[1]});
+  return{kind:"lcm",bugNames,ans:L,prompt:"ما العدد المطلوب؟",distractors:dist,
     steps:[`نكتب مضاعفات كل عدد حتى يظهر عددٌ مشترك:<br>مضاعفات ${toAr(a)}: ${_mulRow(a,L)}<br>مضاعفات ${toAr(b)}: ${_mulRow(b,L)}`,
       `أوّل عددٍ يظهر في الصفّين = ${toAr(L)}`+(a*b!==L?`<br>وليس ${toAr(a*b)} (حاصل الضرب): هو مشتركٌ لكنّه أكبر من الأصغر`:"")],
     ruleTxt:`اكتبي مضاعفات كل عددٍ بالترتيب حتى يظهر أوّل عددٍ مشترك بين الصفّين — هذا هو المضاعف المشترك الأصغر`,
@@ -3196,7 +3200,8 @@ function fadeMakeOneMinus(){
   const word=pick([0,1]),who=pick([["أكلتْ سارة","الكعكة"],["شرب محمد","العصير"]]);
   const opts=shuffle([ans].concat(dist));
   const q=(word?`${who[0]} ${toAr(n)}/${toAr(d)} من ${who[1]}. ما الكسر المتبقّي؟`:`ما ناتج العملية؟<div dir="ltr" style="unicode-bidi:isolate;font-size:22px;font-weight:800;margin-top:4px">١ − ${toAr(n)}/${toAr(d)}</div>`)+`<div style="margin-top:8px;display:flex;justify-content:center">${bar}</div><div style="font-size:12px;color:#64748B;margin-top:2px">الشريط كلّه = ١ وفيه ${toAr(d)} أجزاءٍ متساوية، والمظلّل ${toAr(n)} منها</div>`;
-  return{kind:"onemin",choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",passage:"",
+  const bugNames={};bugNames[dist[0]]="one_minus_num_minus_one";bugNames[dist[1]]="one_minus_gave_subtrahend";bugNames[dist[2]]="one_minus_num_as_denom";
+  return{kind:"onemin",bugNames,choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",passage:"",
     steps:[`الواحد الصحيح (الشريط كلّه) فيه ${toAr(d)} أجزاءٍ متساوية، فنكتبه بمقام ${toAr(d)}:<br>١ = ${toAr(d)}/${toAr(d)}`,
       `نطرح البسطين ونُبقي المقام:<br>${toAr(d)}/${toAr(d)} − ${toAr(n)}/${toAr(d)} = ${toAr(r)}/${toAr(d)}`+(_gcd(r,d)>1?`<br>نختصر: ${ans}`:""),
       `نتأكّد بالشريط: غير المظلّل ${toAr(r)} من ${toAr(d)} جزءاً`],
@@ -3574,8 +3579,9 @@ function fadeChoose(i){
     fadeStage4Count++;
   }
   const elapsed=fadeShownAt?Date.now()-fadeShownAt:null;
+  const nbug=(!ok&&fadeCur&&fadeCur.bugNames)?fadeCur.bugNames[String((fadeCur.opts||[])[i])]:null;
   logAnswer("fade_"+fadeTopic,"stage"+fadeStage,ok,
-    fadeAnsText(fadeCur,i)+(sbug?" · "+sbug:""),null,elapsed,
+    fadeAnsText(fadeCur,i)+(sbug?" · "+sbug:"")+(nbug?" · "+nbug:""),null,elapsed,
     {q_text:fadeQText(fadeCur)});
   // التسرّع يُقاس من ظهور الخيارات لا من ظهور السؤال، فبوّابةٌ تُبطئها لا تُخفيه
   if(elapsed!=null&&fadeStage>=2){
