@@ -50,5 +50,5 @@ const s=await p.evaluate(()=>{const keys=["workdays","decdiv","consec","altseq",
    n:TRIAL_EXAMS.reduce((n,e)=>n+Object.keys(TRIAL_FADE[e.id]).length,0)}});
 ok(s.topics&&s.terms&&s.clips&&s.disp,'مسجَّلة في FADE_TOPICS وFADE_TERMS وCLIP_MAKERS ومُوزَّعة');
 ok(s.map==='["consec","workdays","decdiv","workdays","workdays","cubefit","consec","altseq"]','وأسئلة الاختبار ربطُها — '+s.map);
-ok(s.n===40,'مربوطٌ من الاختبار: ٣٠ + ٨ + ٢ — '+s.n);
+ok(s.n>=40,'مربوطٌ من الاختبار لا يقلّ عن ٤٠ (العدد يزيد بإضافة أنواع، فلا يُكتب مطابقاً) — '+s.n);
 await b.close();console.log(fails?'\n✗ فشل '+fails:'\n✓ نجح');process.exit(fails?1:0)})();

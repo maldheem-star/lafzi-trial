@@ -2042,6 +2042,7 @@ const FADE_TOPICS=[
   {key:"cubefit",icon:"📦",label:"مكعّباتٌ في صندوق",sub:"نقسم كل بُعدٍ ونُسقط الباقي ثم نضرب"},
   {key:"dice",icon:"🎲",label:"النرد المتدحرج",sub:"الوجهان المتقابلان مجموعهما ٧، والوجه الثابت هو محور الدوران"},
   {key:"numtri",icon:"🔺",label:"أعداد المثلثات",sub:"نجرّب القاعدة على كل الأشكال المكتملة"},
+  {key:"fracadd",icon:"🍕",label:"جمع الكسور وكتابتها",sub:"ربع = ١/٤، ثلث = ١/٣ — نوحّد المقام ثم نجمع البسطين فقط"},
 ];
 // مصطلحات مفتاحية بالإنجليزية لكل نوع تقوية — تظهر كشرائح صوتية فوق كل سؤال بغضّ النظر عن المرحلة،
 // عشان تبني مفردات إنجليزية حقيقية (رياضيات/هندسة/منطق) بدل ترجمة الجملة كاملة
@@ -2073,6 +2074,7 @@ const FADE_TERMS={
   cubefit:[{ar:"مكعّب",en:"cube"},{ar:"حجم",en:"volume"},{ar:"بُعد",en:"dimension"}],
   dice:[{ar:"نرد",en:"dice"},{ar:"وجه",en:"face"},{ar:"دوران",en:"rotation"}],
   numtri:[{ar:"مثلث",en:"triangle"},{ar:"قاعدة",en:"rule"},{ar:"عدد",en:"number"}],
+  fracadd:[{ar:"كسر",en:"fraction"},{ar:"بسط",en:"numerator"},{ar:"مقام",en:"denominator"}],
   shaded:[{ar:"مساحة",en:"area"},{ar:"مظلّل",en:"shaded"}],
   perim:[{ar:"محيط",en:"perimeter"},{ar:"مستطيل",en:"rectangle"},{ar:"مربّع",en:"square"}],
   anglesum:[{ar:"زاوية",en:"angle"},{ar:"مثلث",en:"triangle"},{ar:"خط مستقيم",en:"straight line"}],
@@ -3114,6 +3116,47 @@ function fadeMakeNumTri(){
     ruleTxt:`افترضي قاعدةً من أعداد الشكل الأول، ثم اختبريها على الشكل الثاني؛ فإن لم تنطبق على الاثنين فجرّبي غيرها — ثم طبّقي الصحيحة على الثالث`,
     q:`ما العدد الذي يجب وضعه مكان ؟`};
 }
+// ===== جمع الكسور المختلفة المقام + تحويل الكلمات إلى كسور — ٦ ديسمبر =====
+// السبب (ملاحظة صاحب المشروع على ورقة ٦ ديسمبر + السجلّ): في ١-س١ («ربع يومه وثلث يومه») لم تعرف كتابة «ربع» و«ثلث»
+// كسوراً، وبعد الشرح جمعتهما **٢/٧** (بسطٌ على بسط ومقامٌ على مقام). والسجلّ يؤيّده: اختارت «٦/٢١» (= ٢/٧ مختصراً) في آخر
+// جلستين، بعد ست إجاباتٍ صحيحة بالموضع ٤ نفسه دائماً.
+// **المعيار:** جمع الكسور المختلفة المقام بتوحيد المقام ثم جمع البسطين وإبقاء المقام (CCSS 5.NF.A.1) — الإجراء المكسور
+// «جمع البسطين والمقامين» من الأخطاء الإجرائية المسمّاة المعروفة في تعلّم الكسور (فكرة BUGGY المعتمدة عندنا في MATH_BUGS للأعداد
+// الصحيحة؛ هنا يُسمّى داخل المولِّد لأن MATH_BUGS للأعداد الصحيحة). وخطوة «الكلمة ⇐ كسر» (ربع = ١/٤…) أُضيفت بطلبه.
+const FR_WORDS=[["نصف",2],["ثلث",3],["ربع",4],["خمس",5],["سدس",6],["ثمن",8],["عشر",10]];
+const FR_ACT=[["المدرسة","النوم"],["اللعب","القراءة"],["الدراسة","الراحة"],["الرياضة","الواجبات"]];
+function _gcd(a,b){return b?_gcd(b,a%b):a}
+function _frs(n,d){const g=_gcd(n,d);return toAr(n/g)+"/"+toAr(d/g)}      // نصٌّ مختصَر
+function _frv(n,d){return n/d}
+function fadeMakeFracAdd(){
+  const w1=pick(FR_WORDS),w2=pick(FR_WORDS),d1=w1[1],d2=w2[1];
+  if(d1===d2)return fadeMakeFracAdd();
+  const L=d1*d2/_gcd(d1,d2);if(L>40)return fadeMakeFracAdd();
+  const a=L/d1,b=L/d2,S=a+b;                        // البسطان بعد توحيد المقام
+  if(S>=L)return fadeMakeFracAdd();                 // المجموع < ١ لسؤال «المتبقي»
+  const kind=pick(["remain","sum"]);
+  if(kind==="remain"&&((d1===4&&d2===3)||(d1===3&&d2===4)))return fadeMakeFracAdd(); // سؤال الاختبار نفسه
+  const bug=[2,d1+d2],bugS=_frs(bug[0],bug[1]);     // جمعُ البسطين والمقامين: (١+١)/(د١+د٢)
+  const ansN=kind==="remain"?L-S:S,ans=_frs(ansN,L);
+  const dist=kind==="remain"?[bugS,_frs(S,L),_frs(L-bug[0]*L/bug[1],L)]:[bugS,_frs(L-S,L),_frs(2,Math.max(d1,d2))];
+  // الأعداد الكسرية يجب أن تختلف قيمةً لا نصّاً فقط
+  const vals=[ansN/L].concat(dist.map(function(t){const m=t.split("/").map(function(x){return parseInt(x.replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c)}),10)});return m[0]/m[1]}));
+  if(new Set(vals.map(function(v){return v.toFixed(6)})).size!==4)return fadeMakeFracAdd();
+  if(dist.some(function(t){return /^٠|\/٠/.test(t)}))return fadeMakeFracAdd();
+  const opts=shuffle([ans].concat(dist));
+  const n1=pick([["محمد","يقضي","أكل"],["خالد","يقضي","أكل"],["سارة","تقضي","أكلت"],["نورة","تقضي","أكلت"]]);
+  const act=pick(FR_ACT);
+  const q=kind==="remain"
+    ?`${n1[0]} ${n1[1]} ${w1[0]} يومه في ${act[0]}، و${w2[0]} يومه في ${act[1]}. ما الكسر المتبقّي من يومه؟`
+    :`${n1[0]} ${n1[2]} ${w1[0]} كعكةٍ صباحاً، و${w2[0]} الكعكة نفسها مساءً. ما الكسر الذي ${n1[2]==="أكل"?"أكله":"أكلته"} من الكعكة في اليوم كلّه؟`;
+  const Lw=toAr(L),g=_gcd(ansN,L);
+  const steps=[`نحوّل الكلمتين إلى كسرين:<br>${w1[0]} = ١/${toAr(d1)}<br>${w2[0]} = ١/${toAr(d2)}`,
+    `المقامان مختلفان فنوحّدهما — أصغر مضاعفٍ مشترك لـ${toAr(d1)} و${toAr(d2)} هو ${Lw}:<br>١/${toAr(d1)} = ${toAr(a)}/${Lw}<br>١/${toAr(d2)} = ${toAr(b)}/${Lw}`,
+    `نجمع <b>البسطين فقط</b> ونُبقي المقام:<br>${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${toAr(S)}/${Lw}<br>ولا نجمع المقامين: ٢/${toAr(d1+d2)} ليس الجواب`]
+    .concat(kind==="remain"?[`المتبقّي = ١ − المجموع:<br>${Lw}/${Lw} − ${toAr(S)}/${Lw} = ${toAr(L-S)}/${Lw}${g>1?`<br>نختصر: ${ans}`:""}`]:(g>1?[`نختصر:<br>${toAr(S)}/${Lw} = ${ans}`]:[]));
+  return{kind:"fracadd",choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",steps,passage:"",
+    ruleTxt:`حوّلي الكلمة إلى كسر (ربع = ١/٤ ، ثلث = ١/٣ …)، ووحّدي المقامين، ثم اجمعي البسطين فقط ولا تجمعي المقامين. وفي «المتبقّي» اطرحي المجموع من ١`,q};
+}
 function fadeMakeQuestion(){
   if(fadeTopic==="median")return fadeMakeMedian();
   if(fadeTopic==="percent")return fadeMakePercent();
@@ -3143,6 +3186,7 @@ function fadeMakeQuestion(){
   if(fadeTopic==="altseq")return fadeMakeAltSeq();
   if(fadeTopic==="cubefit")return fadeMakeCubeFit();
   if(fadeTopic==="dice")return fadeMakeDice();
+  if(fadeTopic==="fracadd")return fadeMakeFracAdd();
   if(fadeTopic==="numtri")return fadeMakeNumTri();
   return fadeMakeSeq();
 }
@@ -3164,7 +3208,7 @@ function fadeMakeQuestion(){
 const CLIP_MAKERS={seq:fadeMakeSeq,median:fadeMakeMedian,percent:fadeMakePercent,
   cube:fadeMakeCube,pyramid:fadeMakePyramid,angles:fadeMakeAngles,
   circle:fadeMakeCircle,parallelogram:fadeMakeParallelogram,triangle:fadeMakeTriangle,
-  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit,dice:fadeMakeDice,numtri:fadeMakeNumTri};
+  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit,dice:fadeMakeDice,numtri:fadeMakeNumTri,fracadd:fadeMakeFracAdd};
 function clipTopicMeta(key){
   for(const t of FADE_TOPICS)if(t.key===key)return t;
   return null;
@@ -21098,7 +21142,7 @@ let trialEx=null,trialIdx=0,trialSel=-1,trialRes=[],trialShownAt=0,trialDone=fal
 // الربط **يدويٌّ بتطابق الطريقة** مع موضوعٍ في FADE_TOPICS؛ ما لا موضوعَ مطابقاً له يُترك بلا ربط
 // (٣٠ مربوطاً ثم ٤٠ بعد أنواع ٥ ديسمبر السبعة)، فلا يُخترع له زرٌّ. المفتاح: رقم السؤال في الاختبار (١…٢٥).
 const TRIAL_FADE={
-  t1:{2:"consec",6:"logic",12:"analogy",13:"analogy",14:"analogy",15:"analogy",22:"unreal",23:"unreal",24:"unreal"},
+  t1:{1:"fracadd",2:"consec",6:"logic",12:"analogy",13:"analogy",14:"analogy",15:"analogy",22:"unreal",23:"unreal",24:"unreal"},
   t2:{1:"ratiopart",2:"workdays",4:"percent",6:"median",12:"analogy",13:"analogy",14:"unreal",15:"unreal",21:"logic",22:"logic"},
   t3:{2:"cube",3:"decdiv",4:"ratiopart",9:"workdays",15:"analogy",16:"analogy",17:"analogy",20:"reading",21:"reading",22:"logic"},
   t4:{1:"workdays",2:"numtri",4:"cubefit",6:"dice",9:"logic",10:"consec",19:"altseq",21:"analogy",22:"analogy",23:"analogy",24:"analogy"}
