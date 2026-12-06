@@ -64,4 +64,24 @@ ok(l.f===0,'وخطوة توحيد المقام في جمع الكسور تعرض
 const s2=await p.evaluate(()=>({t:FADE_TOPICS.some(x=>x.key==='lcm'),k:(fadeTopic='lcm',fadeMakeQuestion().kind)}));
 ok(s2.t&&s2.k==='lcm','موضوع lcm مسجَّل ومُوزَّع');
 
+console.log('\n٤) الواحد ناقص كسر');
+const o2=await p.evaluate(()=>{
+  const AR="٠١٢٣٤٥٦٧٨٩",num=t=>parseInt(t.replace(/[٠-٩]/g,d=>AR.indexOf(d)),10),g=(a,b)=>b?g(b,a%b):a;
+  const o={bad:0,dup:0,bar:0,step:0,kinds:{w:0,e:0},n:600};
+  for(let i=0;i<600;i++){const q=fadeMakeOneMinus(),plain=q.q.replace(/<svg[\s\S]*?<\/svg>/g,"[bar]").replace(/<[^>]+>/g," ");
+    const m=plain.match(/([٠-٩]+)\/([٠-٩]+)/),n=num(m[1]),d=num(m[2]);o.kinds[/ناتج/.test(plain)?"e":"w"]++;
+    const r=d-n,gg=g(r,d),exp=toAr(r/gg)+"/"+toAr(d/gg);if(q.opts[q.ai]!==exp)o.bad++;
+    const vs=q.opts.map(t=>{const x=t.split("/").map(num);return x[0]/x[1]});if(new Set(vs.map(v=>v.toFixed(6))).size!==4)o.dup++;
+    const cells=(q.q.match(/<rect /g)||[]).length,shaded=(q.q.match(/fill="#C4B5FD"/g)||[]).length;
+    if(cells!==d||shaded!==n)o.bar++;
+    if(q.steps[0].indexOf("١ = "+toAr(d)+"/"+toAr(d))<0)o.step++}
+  return o});
+ok(o2.bad===0,'٦٠٠ سؤال: الجواب = (د−ن)/د مختصَراً — '+o2.bad);
+ok(o2.dup===0,'والخيارات مختلفة القيمة');
+ok(o2.bar===0,'الشريط: عدد الخانات = المقام والمظلّل = البسط');
+ok(o2.step===0&&o2.kinds.w>100&&o2.kinds.e>100,'الخطوة الأولى «١ = د/د» دائماً والنوعان يظهران — '+JSON.stringify(o2.kinds));
+// خطوة «١ = ل/ل» داخل جمع الكسور (نوع المتبقّي)
+const o3=await p.evaluate(()=>{let miss=0,k=0;for(let i=0;i<400;i++){const q=fadeMakeFracAdd();if(/المتبقّي/.test(q.q)){k++;if(!q.steps.some(s=>/١ = [٠-٩]+\/[٠-٩]+/.test(s)))miss++}}return {miss,k}});
+ok(o3.miss===0&&o3.k>50,'في «المتبقّي» تُشرح ١ = ل/ل صراحةً — '+JSON.stringify(o3));
+
 await b.close();console.log(fails?'\n✗ فشل '+fails:'\n✓ نجح');process.exit(fails?1:0)})();

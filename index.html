@@ -2044,6 +2044,7 @@ const FADE_TOPICS=[
   {key:"numtri",icon:"🔺",label:"أعداد المثلثات",sub:"نجرّب القاعدة على كل الأشكال المكتملة"},
   {key:"fracadd",icon:"🍕",label:"جمع الكسور وكتابتها",sub:"ربع = ١/٤، ثلث = ١/٣ — نوحّد المقام ثم نجمع البسطين فقط"},
   {key:"lcm",icon:"🔁",label:"المضاعف المشترك الأصغر",sub:"نكتب مضاعفات كل عدد حتى يظهر أوّل عددٍ مشترك"},
+  {key:"onemin",icon:"➖",label:"الواحد ناقص كسر",sub:"١ = ١٢/١٢ ثم نطرح البسطين: ١ − ٧/١٢ = ٥/١٢"},
 ];
 // مصطلحات مفتاحية بالإنجليزية لكل نوع تقوية — تظهر كشرائح صوتية فوق كل سؤال بغضّ النظر عن المرحلة،
 // عشان تبني مفردات إنجليزية حقيقية (رياضيات/هندسة/منطق) بدل ترجمة الجملة كاملة
@@ -2077,6 +2078,7 @@ const FADE_TERMS={
   numtri:[{ar:"مثلث",en:"triangle"},{ar:"قاعدة",en:"rule"},{ar:"عدد",en:"number"}],
   fracadd:[{ar:"كسر",en:"fraction"},{ar:"بسط",en:"numerator"},{ar:"مقام",en:"denominator"}],
   lcm:[{ar:"مضاعف",en:"multiple"},{ar:"مشترك",en:"common"},{ar:"أصغر",en:"least"}],
+  onemin:[{ar:"كسر",en:"fraction"},{ar:"واحد صحيح",en:"whole"},{ar:"متبقّي",en:"remaining"}],
   shaded:[{ar:"مساحة",en:"area"},{ar:"مظلّل",en:"shaded"}],
   perim:[{ar:"محيط",en:"perimeter"},{ar:"مستطيل",en:"rectangle"},{ar:"مربّع",en:"square"}],
   anglesum:[{ar:"زاوية",en:"angle"},{ar:"مثلث",en:"triangle"},{ar:"خط مستقيم",en:"straight line"}],
@@ -3158,7 +3160,7 @@ function fadeMakeFracAdd(){
     `المقامان مختلفان فنوحّدهما. نكتب <b>مضاعفات كل مقام</b> حتى يظهر عددٌ مشترك:<br>مضاعفات ${toAr(d1)}: ${_mulRow(d1,L)}<br>مضاعفات ${toAr(d2)}: ${_mulRow(d2,L)}<br>أوّل عددٍ مشترك = ${Lw} فهو المقام الجديد`,
     `نحوّل كل كسرٍ إلى مقام ${Lw}:<br>١/${toAr(d1)} = ${toAr(a)}/${Lw}<br>١/${toAr(d2)} = ${toAr(b)}/${Lw}`,
     `نجمع <b>البسطين فقط</b> ونُبقي المقام:<br>${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${toAr(S)}/${Lw}<br>ولا نجمع المقامين: ٢/${toAr(d1+d2)} ليس الجواب`]
-    .concat(kind==="remain"?[`المتبقّي = ١ − المجموع:<br>${Lw}/${Lw} − ${toAr(S)}/${Lw} = ${toAr(L-S)}/${Lw}${g>1?`<br>نختصر: ${ans}`:""}`]:(g>1?[`نختصر:<br>${toAr(S)}/${Lw} = ${ans}`]:[]));
+    .concat(kind==="remain"?[`اليوم كلّه واحدٌ صحيح، ونكتبه بالمقام نفسه: اليوم مقسومٌ إلى ${Lw} جزءاً فـ<br>١ = ${Lw}/${Lw}`,`المتبقّي = الكلّ − المجموع:<br>${Lw}/${Lw} − ${toAr(S)}/${Lw} = ${toAr(L-S)}/${Lw}${g>1?`<br>نختصر: ${ans}`:""}`]:(g>1?[`نختصر:<br>${toAr(S)}/${Lw} = ${ans}`]:[]));
   return{kind:"fracadd",choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",steps,passage:"",
     ruleTxt:`حوّلي الكلمة إلى كسر (ربع = ١/٤ ، ثلث = ١/٣ …)، ووحّدي المقامين، ثم اجمعي البسطين فقط ولا تجمعي المقامين. وفي «المتبقّي» اطرحي المجموع من ١`,q};
 }
@@ -3177,6 +3179,28 @@ function fadeMakeLcm(){
       `أوّل عددٍ يظهر في الصفّين = ${toAr(L)}`+(a*b!==L?`<br>وليس ${toAr(a*b)} (حاصل الضرب): هو مشتركٌ لكنّه أكبر من الأصغر`:"")],
     ruleTxt:`اكتبي مضاعفات كل عددٍ بالترتيب حتى يظهر أوّل عددٍ مشترك بين الصفّين — هذا هو المضاعف المشترك الأصغر`,
     q:ctx?`ما أصغر عددٍ يقبل القسمة على ${toAr(a)} وعلى ${toAr(b)} معاً؟`:`نريد توحيد مقامَي الكسرين ١/${toAr(a)} و١/${toAr(b)}. ما أصغر مقامٍ مشترك يمكن استعماله؟`};
+}
+// ===== الواحد ناقص كسر — ٦ ديسمبر (هيا لم تعرف «١ − ٧/١٢») =====
+// **المعيار:** CCSS 4.NF.B.3 (فهم الكسر a/b مجموعَ أجزاءٍ، والواحدُ b/b) — نُحوّل الواحد إلى كسرٍ مقامُه مقام المطروح ثم نطرح البسطين.
+// نموذج الشريط (bar model) كما في ratiopart. المموّهات مسمّاة: طرحُ ١ من البسط (n−1)/d · المطروحُ نفسه n/d ·
+// استعمالُ المطروح مقاماً (d−n)/n.
+function fadeMakeOneMinus(){
+  const d=pick([4,5,6,8,10,12]),n=rand(1,d-1),r=d-n,ans=_frs(r,d);
+  const dist=[_frs(n-1>0?n-1:n+1,d),_frs(n,d),_frs(r,n)];
+  const vs=[r/d].concat([(n-1>0?n-1:n+1)/d,n/d,r/n]);
+  if(new Set(vs.map(function(v){return v.toFixed(6)})).size!==4||dist.some(function(t){return /^٠/.test(t)}))return fadeMakeOneMinus();
+  const cell=Math.min(34,Math.floor(300/d)),W=cell*d;
+  let bar='<svg viewBox="0 0 '+(W+4)+' 40" width="'+(W+4)+'" height="40" style="direction:ltr" role="img">';
+  for(let i=0;i<d;i++)bar+='<rect x="'+(2+i*cell)+'" y="4" width="'+cell+'" height="30" fill="'+(i<n?"#C4B5FD":"#fff")+'" stroke="#6D28D9" stroke-width="1.5"/>';
+  bar+='</svg>';
+  const word=pick([0,1]),who=pick([["أكلتْ سارة","الكعكة"],["شرب محمد","العصير"]]);
+  const opts=shuffle([ans].concat(dist));
+  const q=(word?`${who[0]} ${toAr(n)}/${toAr(d)} من ${who[1]}. ما الكسر المتبقّي؟`:`ما ناتج العملية؟<div dir="ltr" style="unicode-bidi:isolate;font-size:22px;font-weight:800;margin-top:4px">١ − ${toAr(n)}/${toAr(d)}</div>`)+`<div style="margin-top:8px;display:flex;justify-content:center">${bar}</div><div style="font-size:12px;color:#64748B;margin-top:2px">الشريط كلّه = ١ وفيه ${toAr(d)} أجزاءٍ متساوية، والمظلّل ${toAr(n)} منها</div>`;
+  return{kind:"onemin",choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",passage:"",
+    steps:[`الواحد الصحيح (الشريط كلّه) فيه ${toAr(d)} أجزاءٍ متساوية، فنكتبه بمقام ${toAr(d)}:<br>١ = ${toAr(d)}/${toAr(d)}`,
+      `نطرح البسطين ونُبقي المقام:<br>${toAr(d)}/${toAr(d)} − ${toAr(n)}/${toAr(d)} = ${toAr(r)}/${toAr(d)}`+(_gcd(r,d)>1?`<br>نختصر: ${ans}`:""),
+      `نتأكّد بالشريط: غير المظلّل ${toAr(r)} من ${toAr(d)} جزءاً`],
+    ruleTxt:`حوّلي الواحد إلى كسرٍ مقامُه مقام الكسر (١ = ٥/٥ ، ١ = ١٢/١٢ …) ثم اطرحي البسطين فقط وأبقي المقام`,q};
 }
 function fadeMakeQuestion(){
   if(fadeTopic==="median")return fadeMakeMedian();
@@ -3209,6 +3233,7 @@ function fadeMakeQuestion(){
   if(fadeTopic==="dice")return fadeMakeDice();
   if(fadeTopic==="fracadd")return fadeMakeFracAdd();
   if(fadeTopic==="lcm")return fadeMakeLcm();
+  if(fadeTopic==="onemin")return fadeMakeOneMinus();
   if(fadeTopic==="numtri")return fadeMakeNumTri();
   return fadeMakeSeq();
 }
@@ -3230,7 +3255,7 @@ function fadeMakeQuestion(){
 const CLIP_MAKERS={seq:fadeMakeSeq,median:fadeMakeMedian,percent:fadeMakePercent,
   cube:fadeMakeCube,pyramid:fadeMakePyramid,angles:fadeMakeAngles,
   circle:fadeMakeCircle,parallelogram:fadeMakeParallelogram,triangle:fadeMakeTriangle,
-  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit,dice:fadeMakeDice,numtri:fadeMakeNumTri,fracadd:fadeMakeFracAdd,lcm:fadeMakeLcm};
+  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit,dice:fadeMakeDice,numtri:fadeMakeNumTri,fracadd:fadeMakeFracAdd,lcm:fadeMakeLcm,onemin:fadeMakeOneMinus};
 function clipTopicMeta(key){
   for(const t of FADE_TOPICS)if(t.key===key)return t;
   return null;
