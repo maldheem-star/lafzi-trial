@@ -2043,6 +2043,7 @@ const FADE_TOPICS=[
   {key:"dice",icon:"🎲",label:"النرد المتدحرج",sub:"الوجهان المتقابلان مجموعهما ٧، والوجه الثابت هو محور الدوران"},
   {key:"numtri",icon:"🔺",label:"أعداد المثلثات",sub:"نجرّب القاعدة على كل الأشكال المكتملة"},
   {key:"fracadd",icon:"🍕",label:"جمع الكسور وكتابتها",sub:"ربع = ١/٤، ثلث = ١/٣ — نوحّد المقام ثم نجمع البسطين فقط"},
+  {key:"lcm",icon:"🔁",label:"المضاعف المشترك الأصغر",sub:"نكتب مضاعفات كل عدد حتى يظهر أوّل عددٍ مشترك"},
 ];
 // مصطلحات مفتاحية بالإنجليزية لكل نوع تقوية — تظهر كشرائح صوتية فوق كل سؤال بغضّ النظر عن المرحلة،
 // عشان تبني مفردات إنجليزية حقيقية (رياضيات/هندسة/منطق) بدل ترجمة الجملة كاملة
@@ -2075,6 +2076,7 @@ const FADE_TERMS={
   dice:[{ar:"نرد",en:"dice"},{ar:"وجه",en:"face"},{ar:"دوران",en:"rotation"}],
   numtri:[{ar:"مثلث",en:"triangle"},{ar:"قاعدة",en:"rule"},{ar:"عدد",en:"number"}],
   fracadd:[{ar:"كسر",en:"fraction"},{ar:"بسط",en:"numerator"},{ar:"مقام",en:"denominator"}],
+  lcm:[{ar:"مضاعف",en:"multiple"},{ar:"مشترك",en:"common"},{ar:"أصغر",en:"least"}],
   shaded:[{ar:"مساحة",en:"area"},{ar:"مظلّل",en:"shaded"}],
   perim:[{ar:"محيط",en:"perimeter"},{ar:"مستطيل",en:"rectangle"},{ar:"مربّع",en:"square"}],
   anglesum:[{ar:"زاوية",en:"angle"},{ar:"مثلث",en:"triangle"},{ar:"خط مستقيم",en:"straight line"}],
@@ -3128,6 +3130,8 @@ const FR_ACT=[["المدرسة","النوم"],["اللعب","القراءة"],["
 function _gcd(a,b){return b?_gcd(b,a%b):a}
 function _frs(n,d){const g=_gcd(n,d);return toAr(n/g)+"/"+toAr(d/g)}      // نصٌّ مختصَر
 function _frv(n,d){return n/d}
+// صفّ مضاعفات عدد حتى المضاعف المشترك — كل مضاعفٍ في خانةٍ مستقلّة (الأرقام الهندية تفصلها «،» تُدمَج في تشغيلةٍ واحدة وتنعكس؛ UAX #9)
+function _mulRow(d,L){let h="";for(let m=d;m<=L;m+=d)h+=`<span style="display:inline-block;margin:0 5px;font-weight:${m===L?800:500};${m===L?"color:#059669":""}">${toAr(m)}</span>`;return h}
 function fadeMakeFracAdd(){
   const w1=pick(FR_WORDS),w2=pick(FR_WORDS),d1=w1[1],d2=w2[1];
   if(d1===d2)return fadeMakeFracAdd();
@@ -3151,11 +3155,28 @@ function fadeMakeFracAdd(){
     :`${n1[0]} ${n1[2]} ${w1[0]} كعكةٍ صباحاً، و${w2[0]} الكعكة نفسها مساءً. ما الكسر الذي ${n1[2]==="أكل"?"أكله":"أكلته"} من الكعكة في اليوم كلّه؟`;
   const Lw=toAr(L),g=_gcd(ansN,L);
   const steps=[`نحوّل الكلمتين إلى كسرين:<br>${w1[0]} = ١/${toAr(d1)}<br>${w2[0]} = ١/${toAr(d2)}`,
-    `المقامان مختلفان فنوحّدهما — أصغر مضاعفٍ مشترك لـ${toAr(d1)} و${toAr(d2)} هو ${Lw}:<br>١/${toAr(d1)} = ${toAr(a)}/${Lw}<br>١/${toAr(d2)} = ${toAr(b)}/${Lw}`,
+    `المقامان مختلفان فنوحّدهما. نكتب <b>مضاعفات كل مقام</b> حتى يظهر عددٌ مشترك:<br>مضاعفات ${toAr(d1)}: ${_mulRow(d1,L)}<br>مضاعفات ${toAr(d2)}: ${_mulRow(d2,L)}<br>أوّل عددٍ مشترك = ${Lw} فهو المقام الجديد`,
+    `نحوّل كل كسرٍ إلى مقام ${Lw}:<br>١/${toAr(d1)} = ${toAr(a)}/${Lw}<br>١/${toAr(d2)} = ${toAr(b)}/${Lw}`,
     `نجمع <b>البسطين فقط</b> ونُبقي المقام:<br>${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${toAr(S)}/${Lw}<br>ولا نجمع المقامين: ٢/${toAr(d1+d2)} ليس الجواب`]
     .concat(kind==="remain"?[`المتبقّي = ١ − المجموع:<br>${Lw}/${Lw} − ${toAr(S)}/${Lw} = ${toAr(L-S)}/${Lw}${g>1?`<br>نختصر: ${ans}`:""}`]:(g>1?[`نختصر:<br>${toAr(S)}/${Lw} = ${ans}`]:[]));
   return{kind:"fracadd",choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",steps,passage:"",
     ruleTxt:`حوّلي الكلمة إلى كسر (ربع = ١/٤ ، ثلث = ١/٣ …)، ووحّدي المقامين، ثم اجمعي البسطين فقط ولا تجمعي المقامين. وفي «المتبقّي» اطرحي المجموع من ١`,q};
+}
+// ===== المضاعف المشترك الأصغر — ٦ ديسمبر (هيا لم تعرفه في ١-س١) =====
+// **المعيار:** CCSS 6.NS.B.4 (المضاعف المشترك الأصغر لعددين) وطريقتُه المعتمدة في المناهج: كتابة مضاعفات كل عددٍ حتى يظهر أوّل عددٍ مشترك.
+// المموّهات مسمّاة: حاصل الضرب (مشتركٌ لكنّه ليس الأصغر حين يوجد أصغر منه) · الأكبر من العددين (ليس مضاعفاً للآخر)
+// · ضعف الجواب (مشتركٌ ليس الأصغر) · المجموع.
+function fadeMakeLcm(){
+  const a=rand(2,12),b=rand(2,12);if(a===b)return fadeMakeLcm();
+  const L=a*b/_gcd(a,b);if(L>60)return fadeMakeLcm();
+  const pool=[a*b,Math.max(a,b),2*L,a+b,L+Math.max(a,b)].filter(function(x){return x!==L&&x>0});
+  const dist=Array.from(new Set(pool)).slice(0,3);if(dist.length<3)return fadeMakeLcm();
+  const ctx=pick([0,1]);
+  return{kind:"lcm",ans:L,prompt:"ما العدد المطلوب؟",distractors:dist,
+    steps:[`نكتب مضاعفات كل عدد حتى يظهر عددٌ مشترك:<br>مضاعفات ${toAr(a)}: ${_mulRow(a,L)}<br>مضاعفات ${toAr(b)}: ${_mulRow(b,L)}`,
+      `أوّل عددٍ يظهر في الصفّين = ${toAr(L)}`+(a*b!==L?`<br>وليس ${toAr(a*b)} (حاصل الضرب): هو مشتركٌ لكنّه أكبر من الأصغر`:"")],
+    ruleTxt:`اكتبي مضاعفات كل عددٍ بالترتيب حتى يظهر أوّل عددٍ مشترك بين الصفّين — هذا هو المضاعف المشترك الأصغر`,
+    q:ctx?`ما أصغر عددٍ يقبل القسمة على ${toAr(a)} وعلى ${toAr(b)} معاً؟`:`نريد توحيد مقامَي الكسرين ١/${toAr(a)} و١/${toAr(b)}. ما أصغر مقامٍ مشترك يمكن استعماله؟`};
 }
 function fadeMakeQuestion(){
   if(fadeTopic==="median")return fadeMakeMedian();
@@ -3187,6 +3208,7 @@ function fadeMakeQuestion(){
   if(fadeTopic==="cubefit")return fadeMakeCubeFit();
   if(fadeTopic==="dice")return fadeMakeDice();
   if(fadeTopic==="fracadd")return fadeMakeFracAdd();
+  if(fadeTopic==="lcm")return fadeMakeLcm();
   if(fadeTopic==="numtri")return fadeMakeNumTri();
   return fadeMakeSeq();
 }
@@ -3208,7 +3230,7 @@ function fadeMakeQuestion(){
 const CLIP_MAKERS={seq:fadeMakeSeq,median:fadeMakeMedian,percent:fadeMakePercent,
   cube:fadeMakeCube,pyramid:fadeMakePyramid,angles:fadeMakeAngles,
   circle:fadeMakeCircle,parallelogram:fadeMakeParallelogram,triangle:fadeMakeTriangle,
-  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit,dice:fadeMakeDice,numtri:fadeMakeNumTri,fracadd:fadeMakeFracAdd};
+  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit,dice:fadeMakeDice,numtri:fadeMakeNumTri,fracadd:fadeMakeFracAdd,lcm:fadeMakeLcm};
 function clipTopicMeta(key){
   for(const t of FADE_TOPICS)if(t.key===key)return t;
   return null;

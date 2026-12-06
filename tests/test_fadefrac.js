@@ -42,4 +42,26 @@ console.log('\n٢) التسجيل والربط');
 const s=await p.evaluate(()=>({t:FADE_TOPICS.some(x=>x.key==='fracadd'),terms:!!FADE_TERMS.fracadd,clip:typeof CLIP_MAKERS.fracadd==='function',disp:(fadeTopic='fracadd',fadeMakeQuestion().kind),m:TRIAL_FADE.t1[1]}));
 ok(s.t&&s.terms&&s.clip&&s.disp==='fracadd','مسجَّل في FADE_TOPICS وFADE_TERMS وCLIP_MAKERS ومُوزَّع');
 ok(s.m==='fracadd','١-س١ مربوط به');
+
+console.log('\n٣) المضاعف المشترك الأصغر وصفّ المضاعفات');
+const l=await p.evaluate(()=>{
+  const AR="٠١٢٣٤٥٦٧٨٩",nums=t=>(String(t).replace(/<[^>]+>/g," ").match(/[٠-٩]+/g)||[]).map(x=>parseInt(x.replace(/[٠-٩]/g,d=>AR.indexOf(d)),10));
+  const o={bad:0,dup:0,rows:0,n:600};
+  for(let i=0;i<600;i++){const q=fadeMakeLcm(),n=nums(q.q).filter(x=>x>1||/١\//.test(q.q)),[a,b]=[...nums(q.q)].filter(x=>x!==1);
+    let e=0;for(let k=1;k<5000;k++)if(k%a===0&&k%b===0){e=k;break}
+    if(q.ans!==e)o.bad++;const all=[q.ans].concat(q.distractors);if(new Set(all).size!==4||all.some(x=>!(x>0)))o.dup++;
+    // الصفّان: كل خانةٍ مضاعفٌ حقيقي وتنتهي بالمشترك
+    const rows=q.steps[0].split("<br>").slice(1).map(r=>nums(r.replace(/^[^:]*:/,"")));
+    if(rows.length!==2||rows.some((r,ri)=>!r.length||r[r.length-1]!==q.ans||r.some((m,k)=>m!==r[0]*(k+1))))o.rows++}
+  // مضاعفات في خطوات جمع الكسور: كل صفٍّ يبدأ بالمقام وينتهي بالمقام الموحَّد
+  o.f=0;for(let i=0;i<300;i++){const q=fadeMakeFracAdd(),st=q.steps[1].split("<br>"),r1=nums(st[1].replace(/^[^:]*:/,"")),r2=nums(st[2].replace(/^[^:]*:/,""));
+    if(r1[r1.length-1]!==r2[r2.length-1]||r1.some((m,k)=>m!==r1[0]*(k+1))||r2.some((m,k)=>m!==r2[0]*(k+1)))o.f++}
+  return o});
+ok(l.bad===0,'٦٠٠ سؤال: الجواب أصغر عددٍ يقبل القسمة عليهما (بحثٌ مباشر) — '+l.bad);
+ok(l.dup===0,'والخيارات أربعةٌ مختلفة');
+ok(l.rows===0,'صفّا المضاعفات صحيحان وينتهيان بالمشترك — '+l.rows);
+ok(l.f===0,'وخطوة توحيد المقام في جمع الكسور تعرض صفّي مضاعفات صحيحين — '+l.f);
+const s2=await p.evaluate(()=>({t:FADE_TOPICS.some(x=>x.key==='lcm'),k:(fadeTopic='lcm',fadeMakeQuestion().kind)}));
+ok(s2.t&&s2.k==='lcm','موضوع lcm مسجَّل ومُوزَّع');
+
 await b.close();console.log(fails?'\n✗ فشل '+fails:'\n✓ نجح');process.exit(fails?1:0)})();
