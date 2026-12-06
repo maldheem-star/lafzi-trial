@@ -1,0 +1,87 @@
+// «جمع الكسور وكتابتها» (٦ ديسمبر): إعادة حسابٍ مستقلّ بجدول الكلمات ⇐ كسور، من نصّ السؤال الحيّ.
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+let fails=0;const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ FAIL ')+m);if(!c)fails++};
+(async()=>{
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});const p=await b.newPage({viewport:{width:390,height:1000}});
+p.on('pageerror',e=>{console.log('  ✗ PAGEERROR '+e.message);fails++});
+await p.route('**/rest/v1/**',r=>r.fulfill({status:201,contentType:'application/json',body:'[]'}));
+await p.route('**/functions/v1/**',r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
+await p.goto('http://127.0.0.1:8931/index.html');await p.waitForFunction(()=>typeof fadeMakeFracAdd==='function');
+const r=await p.evaluate(()=>{
+  const AR="٠١٢٣٤٥٦٧٨٩",num=t=>parseInt(t.replace(/[٠-٩]/g,d=>AR.indexOf(d)),10);
+  const W={"نصف":2,"ثلث":3,"ربع":4,"خمس":5,"سدس":6,"ثمن":8,"عشر":10};          // جدولٌ مستقلّ عن FR_WORDS
+  const g=(a,b)=>b?g(b,a%b):a;
+  const o={n:700,bad:0,kinds:{remain:0,sum:0},dup:0,bugIn:0,exam:0,steps:0,words:0};
+  for(let i=0;i<700;i++){
+    const q=fadeMakeFracAdd();
+    const found=Object.keys(W).filter(w=>new RegExp("(^|\\s|و)"+w+"(\\s|$)").test(q.q.replace(/[،.]/g," ")));
+    // الكلمتان بترتيب ورودهما
+    const order=Object.keys(W).map(w=>[w,q.q.search(new RegExp("(^|\\s|و)"+w+"(\\s|$)"))]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+    if(order.length!==2)o.words++;
+    const d1=W[order[0]],d2=W[order[1]],L=d1*d2/g(d1,d2),S=L/d1+L/d2;
+    const remain=/المتبقّي/.test(q.q);o.kinds[remain?"remain":"sum"]++;
+    const n=remain?L-S:S,gg=g(n,L),exp=toAr(n/gg)+"/"+toAr(L/gg);
+    if(q.opts[q.ai]!==exp)o.bad++;
+    const vs=q.opts.map(t=>{const m=t.split("/").map(num);return m[0]/m[1]});
+    if(new Set(vs.map(v=>v.toFixed(6))).size!==4||q.opts.length!==4)o.dup++;
+    const bug=toAr(2/g(2,d1+d2))+"/"+toAr((d1+d2)/g(2,d1+d2));
+    if(q.opts.indexOf(bug)>=0)o.bugIn++;
+    if(remain&&((d1===4&&d2===3)||(d1===3&&d2===4)))o.exam++;
+    if(!q.steps||q.steps.length<3||!q.ruleTxt||!/١\/|=/.test(q.steps[0]))o.steps++;
+  }
+  return o});
+console.log('\n١) إعادة الحساب المستقلّ من نصّ السؤال');
+ok(r.words===0,'كل سؤالٍ فيه كلمتا كسر — '+r.words);
+ok(r.bad===0,'٧٠٠ سؤالٍ: الجواب = إعادة الحساب بتوحيد المقام — '+r.bad);
+ok(r.dup===0,'الخيارات الأربعة مختلفة القيمة لا النصّ فقط — '+r.dup);
+ok(r.bugIn===700,'«جمع البسطين والمقامين» حاضرٌ مموّهاً في كل سؤال — '+r.bugIn+'/700');
+ok(r.exam===0,'لا سؤالَ «ربع وثلث من اليوم» نفسه — '+r.exam);
+ok(r.kinds.remain>100&&r.kinds.sum>100,'النوعان يظهران — '+JSON.stringify(r.kinds));
+ok(r.steps===0,'خطوة تحويل الكلمة ⇐ كسر هي الأولى دائماً');
+console.log('\n٢) التسجيل والربط');
+const s=await p.evaluate(()=>({t:FADE_TOPICS.some(x=>x.key==='fracadd'),terms:!!FADE_TERMS.fracadd,clip:typeof CLIP_MAKERS.fracadd==='function',disp:(fadeTopic='fracadd',fadeMakeQuestion().kind),m:TRIAL_FADE.t1[1]}));
+ok(s.t&&s.terms&&s.clip&&s.disp==='fracadd','مسجَّل في FADE_TOPICS وFADE_TERMS وCLIP_MAKERS ومُوزَّع');
+ok(s.m==='fracadd','١-س١ مربوط به');
+
+console.log('\n٣) المضاعف المشترك الأصغر وصفّ المضاعفات');
+const l=await p.evaluate(()=>{
+  const AR="٠١٢٣٤٥٦٧٨٩",nums=t=>(String(t).replace(/<[^>]+>/g," ").match(/[٠-٩]+/g)||[]).map(x=>parseInt(x.replace(/[٠-٩]/g,d=>AR.indexOf(d)),10));
+  const o={bad:0,dup:0,rows:0,n:600};
+  for(let i=0;i<600;i++){const q=fadeMakeLcm(),n=nums(q.q).filter(x=>x>1||/١\//.test(q.q)),[a,b]=[...nums(q.q)].filter(x=>x!==1);
+    let e=0;for(let k=1;k<5000;k++)if(k%a===0&&k%b===0){e=k;break}
+    if(q.ans!==e)o.bad++;const all=[q.ans].concat(q.distractors);if(new Set(all).size!==4||all.some(x=>!(x>0)))o.dup++;
+    // الصفّان: كل خانةٍ مضاعفٌ حقيقي وتنتهي بالمشترك
+    const rows=q.steps[0].split("<br>").slice(1).map(r=>nums(r.replace(/^[^:]*:/,"")));
+    if(rows.length!==2||rows.some((r,ri)=>!r.length||r[r.length-1]!==q.ans||r.some((m,k)=>m!==r[0]*(k+1))))o.rows++}
+  // مضاعفات في خطوات جمع الكسور: كل صفٍّ يبدأ بالمقام وينتهي بالمقام الموحَّد
+  o.f=0;for(let i=0;i<300;i++){const q=fadeMakeFracAdd(),st=q.steps[1].split("<br>"),r1=nums(st[1].replace(/^[^:]*:/,"")),r2=nums(st[2].replace(/^[^:]*:/,""));
+    if(r1[r1.length-1]!==r2[r2.length-1]||r1.some((m,k)=>m!==r1[0]*(k+1))||r2.some((m,k)=>m!==r2[0]*(k+1)))o.f++}
+  return o});
+ok(l.bad===0,'٦٠٠ سؤال: الجواب أصغر عددٍ يقبل القسمة عليهما (بحثٌ مباشر) — '+l.bad);
+ok(l.dup===0,'والخيارات أربعةٌ مختلفة');
+ok(l.rows===0,'صفّا المضاعفات صحيحان وينتهيان بالمشترك — '+l.rows);
+ok(l.f===0,'وخطوة توحيد المقام في جمع الكسور تعرض صفّي مضاعفات صحيحين — '+l.f);
+const s2=await p.evaluate(()=>({t:FADE_TOPICS.some(x=>x.key==='lcm'),k:(fadeTopic='lcm',fadeMakeQuestion().kind)}));
+ok(s2.t&&s2.k==='lcm','موضوع lcm مسجَّل ومُوزَّع');
+
+console.log('\n٤) الواحد ناقص كسر');
+const o2=await p.evaluate(()=>{
+  const AR="٠١٢٣٤٥٦٧٨٩",num=t=>parseInt(t.replace(/[٠-٩]/g,d=>AR.indexOf(d)),10),g=(a,b)=>b?g(b,a%b):a;
+  const o={bad:0,dup:0,bar:0,step:0,kinds:{w:0,e:0},n:600};
+  for(let i=0;i<600;i++){const q=fadeMakeOneMinus(),plain=q.q.replace(/<svg[\s\S]*?<\/svg>/g,"[bar]").replace(/<[^>]+>/g," ");
+    const m=plain.match(/([٠-٩]+)\/([٠-٩]+)/),n=num(m[1]),d=num(m[2]);o.kinds[/ناتج/.test(plain)?"e":"w"]++;
+    const r=d-n,gg=g(r,d),exp=toAr(r/gg)+"/"+toAr(d/gg);if(q.opts[q.ai]!==exp)o.bad++;
+    const vs=q.opts.map(t=>{const x=t.split("/").map(num);return x[0]/x[1]});if(new Set(vs.map(v=>v.toFixed(6))).size!==4)o.dup++;
+    const cells=(q.q.match(/<rect /g)||[]).length,shaded=(q.q.match(/fill="#C4B5FD"/g)||[]).length;
+    if(cells!==d||shaded!==n)o.bar++;
+    if(q.steps[0].indexOf("١ = "+toAr(d)+"/"+toAr(d))<0)o.step++}
+  return o});
+ok(o2.bad===0,'٦٠٠ سؤال: الجواب = (د−ن)/د مختصَراً — '+o2.bad);
+ok(o2.dup===0,'والخيارات مختلفة القيمة');
+ok(o2.bar===0,'الشريط: عدد الخانات = المقام والمظلّل = البسط');
+ok(o2.step===0&&o2.kinds.w>100&&o2.kinds.e>100,'الخطوة الأولى «١ = د/د» دائماً والنوعان يظهران — '+JSON.stringify(o2.kinds));
+// خطوة «١ = ل/ل» داخل جمع الكسور (نوع المتبقّي)
+const o3=await p.evaluate(()=>{let miss=0,k=0;for(let i=0;i<400;i++){const q=fadeMakeFracAdd();if(/المتبقّي/.test(q.q)){k++;if(!q.steps.some(s=>/١ = [٠-٩]+\/[٠-٩]+/.test(s)))miss++}}return {miss,k}});
+ok(o3.miss===0&&o3.k>50,'في «المتبقّي» تُشرح ١ = ل/ل صراحةً — '+JSON.stringify(o3));
+
+await b.close();console.log(fails?'\n✗ فشل '+fails:'\n✓ نجح');process.exit(fails?1:0)})();
