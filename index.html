@@ -151,6 +151,7 @@
   .tr-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;font-size:15px}
   .tr-fr i{font-style:normal;border-bottom:1.5px solid currentColor;padding:0 4px}
   .tr-fr b{font-weight:700}
+  .tr-skip .btn{display:block;width:100%}
   .tr-sec{background:#FEF9C3;border:1px solid #FDE68A;color:#713F12;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.9;margin-bottom:12px}
   .tr-num{background:#BE185D;color:#fff;border-radius:50%;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
   .tr-q{font-size:16.5px;font-weight:600;line-height:2;color:#1E293B;flex:1}
@@ -2033,6 +2034,17 @@ const FADE_TOPICS=[
   // ٢٨ نوفمبر (اختبار موهبة تجريبي ٣، الجلسة الأولى ١١/٢٥، وكرّرت ١٣ إجابةً خاطئة بعينها في جلستين): النسبة ٥:٦ (س٤) والتشبيه اللفظي (س١٥–١٧)
   {key:"ratiopart",icon:"🍰",label:"النسبة بين الأجزاء",sub:"نموذج الأشرطة: وحدة الجزء = المجموع ÷ عدد الأجزاء"},
   {key:"analogy",icon:"🔗",label:"التشبيه اللفظي",sub:"نصف العلاقة بجملةٍ ثم نجرّبها على كل خيار"},
+  // ٥ ديسمبر: أنواعٌ حسابية لأسئلةٍ متروكة/ثابتة الخطأ في اختبار موهبة تجريبي لم يكن لها تدريب
+  {key:"workdays",icon:"👷",label:"العمّال والأيام",sub:"العمل الكلّي ثابت: العمّال × الأيام"},
+  {key:"decdiv",icon:"➗",label:"القسمة العشرية",sub:"نضرب في ١٠٠ ثم نقسم ونُسقط الباقي"},
+  {key:"consec",icon:"🔢",label:"الأعداد المتتالية",sub:"الوسط = المجموع ÷ العدد، ثم نرجع للأصغر"},
+  {key:"altseq",icon:"🔀",label:"النمط المتناوب",sub:"نفصل المواضع الفردية عن الزوجية"},
+  {key:"cubefit",icon:"📦",label:"مكعّباتٌ في صندوق",sub:"نقسم كل بُعدٍ ونُسقط الباقي ثم نضرب"},
+  {key:"dice",icon:"🎲",label:"النرد المتدحرج",sub:"الوجهان المتقابلان مجموعهما ٧، والوجه الثابت هو محور الدوران"},
+  {key:"numtri",icon:"🔺",label:"أعداد المثلثات",sub:"نجرّب القاعدة على كل الأشكال المكتملة"},
+  {key:"fracadd",icon:"🍕",label:"جمع الكسور وكتابتها",sub:"ربع = ١/٤، ثلث = ١/٣ — نوحّد المقام ثم نجمع البسطين فقط"},
+  {key:"lcm",icon:"🔁",label:"المضاعف المشترك الأصغر",sub:"نكتب مضاعفات كل عدد حتى يظهر أوّل عددٍ مشترك"},
+  {key:"onemin",icon:"➖",label:"الواحد ناقص كسر",sub:"١ = ١٢/١٢ ثم نطرح البسطين: ١ − ٧/١٢ = ٥/١٢"},
 ];
 // مصطلحات مفتاحية بالإنجليزية لكل نوع تقوية — تظهر كشرائح صوتية فوق كل سؤال بغضّ النظر عن المرحلة،
 // عشان تبني مفردات إنجليزية حقيقية (رياضيات/هندسة/منطق) بدل ترجمة الجملة كاملة
@@ -2057,6 +2069,16 @@ const FADE_TERMS={
   unreal:[{ar:"مقدمة",en:"premise"},{ar:"نتيجة",en:"conclusion"},{ar:"منطق",en:"logic"}],
   ratiopart:[{ar:"نسبة",en:"ratio"},{ar:"جزء",en:"part"},{ar:"مجموع",en:"total"}],
   analogy:[{ar:"تشبيه",en:"analogy"},{ar:"علاقة",en:"relationship"}],
+  workdays:[{ar:"عمّال",en:"workers"},{ar:"أيام",en:"days"},{ar:"عكسي",en:"inverse"}],
+  decdiv:[{ar:"قسمة",en:"division"},{ar:"عشري",en:"decimal"},{ar:"باقي",en:"remainder"}],
+  consec:[{ar:"متتالية",en:"consecutive"},{ar:"مجموع",en:"sum"},{ar:"وسط",en:"middle"}],
+  altseq:[{ar:"نمط",en:"pattern"},{ar:"متتالية",en:"sequence"},{ar:"قاعدة",en:"rule"}],
+  cubefit:[{ar:"مكعّب",en:"cube"},{ar:"حجم",en:"volume"},{ar:"بُعد",en:"dimension"}],
+  dice:[{ar:"نرد",en:"dice"},{ar:"وجه",en:"face"},{ar:"دوران",en:"rotation"}],
+  numtri:[{ar:"مثلث",en:"triangle"},{ar:"قاعدة",en:"rule"},{ar:"عدد",en:"number"}],
+  fracadd:[{ar:"كسر",en:"fraction"},{ar:"بسط",en:"numerator"},{ar:"مقام",en:"denominator"}],
+  lcm:[{ar:"مضاعف",en:"multiple"},{ar:"مشترك",en:"common"},{ar:"أصغر",en:"least"}],
+  onemin:[{ar:"كسر",en:"fraction"},{ar:"واحد صحيح",en:"whole"},{ar:"متبقّي",en:"remaining"}],
   shaded:[{ar:"مساحة",en:"area"},{ar:"مظلّل",en:"shaded"}],
   perim:[{ar:"محيط",en:"perimeter"},{ar:"مستطيل",en:"rectangle"},{ar:"مربّع",en:"square"}],
   anglesum:[{ar:"زاوية",en:"angle"},{ar:"مثلث",en:"triangle"},{ar:"خط مستقيم",en:"straight line"}],
@@ -2910,6 +2932,281 @@ function fadeMakePrismSurf(){
     caption:`ل = الطول، ع = العرض، ن = الارتفاع`,
     q:`منشور رباعي طوله ${toAr(l)} سم وعرضه ${toAr(w)} سم وارتفاعه ${toAr(h)} سم. ما مساحة سطحه الكلّية؟`};
 }
+// ===== خمسة أنواعٍ حسابية من أسئلةٍ متروكة/ثابتة الخطأ في اختبار موهبة تجريبي — ٥ ديسمبر =====
+// طلب صاحب المشروع: «حط لها تدريبات» للأسئلة المتروكة التي لا تدريب لها. (هيا لم تفتح التقوية منذ ٢٤ نوفمبر لأنه
+// طلب منها التركيز على الاختبارات — فغيابُ الاستعمال لا يدلّ على رفضها.) المعايير المنشورة حيث وُجدت، وإلا قيل:
+//  · workdays — التناسب العكسي بثابتِ «العامل-يوم» (طريقة الوحدة / unitary method في مناهج التناسب؛ CCSS 6.RP.A.3).
+//    المموّهات: **التناسب الطردي** (عكس العلاقة)، و«العمل الكلّي» نفسُه بلا قسمة، و«الفرق» بدل النسبة.
+//  · decdiv — القسمة العشرية بضرب المقسوم والمقسوم عليه في ١٠ⁿ لتصيرا صحيحين (CCSS 6.NS.B.3). والسؤال «كم كوباً ممتلئاً»
+//    يتطلّب إسقاط الباقي. المموّهات: التقريب لأعلى، وإزاحة الفاصلة (×١٠)، ونقص واحد.
+//  · consec — أعدادٌ صحيحة متتالية: الوسط = المجموع ÷ العدد (للعدد الفردي). المموّهات: ذكر الوسط جواباً للأصغر، والأكبر، والتفاوت.
+//  · altseq — النمط المتناوب (سلسلتان متداخلتان): **لا معيارَ منشوراً واحداً**؛ الطريقة المعتمدة في تدريب الاستدلال العددي هي
+//    فصل المواضع الفردية عن الزوجية ثم قاعدةُ كلٍّ على حدة.
+//  · cubefit — كم مكعباً يتّسع له متوازي مستطيلات: يُقسَم كل بُعدٍ على حرف المكعب **ويُسقَط الباقي** (لا تُقطَع المكعبات)
+//    ثم تُضرَب الأعداد الثلاثة (فكرة «تعبئة الوحدات» في CCSS 5.MD.C.3–5). المموّهات: حجمٌ ÷ حجم المكعب، والتقريب لأعلى لكل بُعد.
+// وكلّها أسئلةٌ مولَّدة بأرقامٍ جديدة؛ ولا يُولَّد سؤالٌ بأرقام الاختبار نفسها (حارسٌ في كلٍّ منها).
+const _dec=function(h){return toAr((h/100).toString()).replace(".","٫")}; // مئويّات ⇐ عددٌ عشريّ عربي
+function _distinct4(ans,d){const a=[ans].concat(d);return new Set(a).size===4&&a.every(function(x){return Number.isFinite(x)&&x>0})}
+function fadeMakeWorkDays(){
+  const kind=pick(["invW","invD","comp","compD"]);
+  if(kind==="invW"||kind==="invD"){
+    const W1=rand(3,9),D1=rand(6,20),T=W1*D1;
+    // نختار الطرف الجديد قاسماً للمجموع ≠ الحالي
+    const cands=[];for(let x=2;x<=40;x++)if(T%x===0&&x!==(kind==="invW"?D1:W1)&&T/x<=60)cands.push(x);
+    if(!cands.length)return fadeMakeWorkDays();
+    const x=pick(cands),ans=T/x;
+    if(kind==="invW"){ // الأيام الجديدة x ⇐ العمّال
+      if(W1===4&&D1===18&&x===12)return fadeMakeWorkDays();
+      const dir=W1*x/D1,d=[Number.isInteger(dir)?dir:W1+x,T,W1+Math.abs(D1-x)*(x<D1?1:-1)];
+      if(!_distinct4(ans,d))return fadeMakeWorkDays();
+      return{kind:"workdays",ans,prompt:"كم عدد العمّال؟",distractors:d,
+        steps:[`العمل كلّه ثابت = عدد العمّال × الأيام = ${toAr(W1)} × ${toAr(D1)} = ${toAr(T)} «عامل-يوم»`,
+          `الأيام أقلّ ⇒ نحتاج عمّالاً أكثر (علاقةٌ عكسية)`,`عدد العمّال = ${toAr(T)} ÷ ${toAr(x)} = ${toAr(ans)}`],
+        ruleTxt:`العمّال والأيام علاقةٌ عكسية: العمل الكلّي = العمّال × الأيام ثابت — اقسمي الثابت على المعطى الجديد`,
+        q:`يستطيع ${toAr(W1)} عمّالٍ إنجاز عملٍ في ${toAr(D1)} يوماً. فكم عاملاً يُنجزونه في ${toAr(x)} ${x<=10?"أيام":"يوماً"}؟`};
+    }
+    const dir=D1*x/W1,d=[Number.isInteger(dir)?dir:D1+x,T,D1+Math.abs(W1-x)*(x<W1?1:-1)];
+    if(!_distinct4(ans,d))return fadeMakeWorkDays();
+    return{kind:"workdays",ans,prompt:"كم يوماً؟",distractors:d,
+      steps:[`العمل كلّه ثابت = ${toAr(W1)} × ${toAr(D1)} = ${toAr(T)} «عامل-يوم»`,`العمّال أكثر ⇒ أيامٌ أقلّ (علاقةٌ عكسية)`,`الأيام = ${toAr(T)} ÷ ${toAr(x)} = ${toAr(ans)}`],
+      ruleTxt:`العمّال والأيام علاقةٌ عكسية: العمل الكلّي = العمّال × الأيام ثابت — اقسمي الثابت على المعطى الجديد`,
+      q:`يُنجز ${toAr(W1)} عمّالٍ عملاً في ${toAr(D1)} يوماً. فكم يوماً يحتاج ${toAr(x)} عمّالٍ لإنجازه؟`};
+  }
+  // مركّب: إنتاج = معدّل × عمّال × أيام
+  const r=pick([2,3,4,5,6]),W1=rand(2,6),D1=rand(2,6),W2=rand(2,9),D2=rand(2,9);
+  const P1=r*W1*D1,P2=r*W2*D2;
+  if(W1===W2||D1===D2||(W1===4&&D1===5&&P1===100)||(W1===3&&D1===5&&P1===4))return fadeMakeWorkDays();
+  if(kind==="comp"){
+    const d=[W1*P2/P1>0&&Number.isInteger(W1*P2/P1)?W1*P2/P1:W2+1,Math.round(P2/D2),W2+(D1-D2>0?D1-D2:1)];
+    if(!_distinct4(W2,d))return fadeMakeWorkDays();
+    return{kind:"workdays",ans:W2,prompt:"كم عاملاً؟",distractors:d,
+      steps:[`إنتاج العامل في اليوم الواحد = ${toAr(P1)} ÷ (${toAr(W1)} × ${toAr(D1)}) = ${toAr(r)} قطعة`,
+        `المطلوب ${toAr(P2)} قطعةً في ${toAr(D2)} أيام ⇒ في اليوم ${toAr(P2)} ÷ ${toAr(D2)} = ${toAr(P2/D2)}`,
+        `العمّال = ${toAr(P2/D2)} ÷ ${toAr(r)} = ${toAr(W2)}`],
+      ruleTxt:`أوجدي إنتاج العامل في اليوم الواحد أولاً (الإنتاج ÷ العمّال ÷ الأيام)، ثم ما يلزم من عمّالٍ = الإنتاج اليوميّ المطلوب ÷ إنتاج العامل`,
+      q:`يحتاج مصنعٌ إلى ${toAr(W1)} عمّالٍ لمدّة ${toAr(D1)} أيامٍ لإنتاج ${toAr(P1)} قطعة. فكم عاملاً يحتاج لإنتاج ${toAr(P2)} قطعةً في ${toAr(D2)} أيام؟`};
+  }
+  const d=[Math.round(D1*P2/P1)>0?Math.round(D1*P2/P1):D2+1,W2*D1,D2+(W1>W2?1:2)];
+  if(!_distinct4(D2,d))return fadeMakeWorkDays();
+  return{kind:"workdays",ans:D2,prompt:"كم يوماً؟",distractors:d,
+    steps:[`إنتاج العامل في اليوم الواحد = ${toAr(P1)} ÷ (${toAr(W1)} × ${toAr(D1)}) = ${toAr(r)} قطعة`,
+      `${toAr(W2)} عمّالٍ ينتجون في اليوم ${toAr(W2)} × ${toAr(r)} = ${toAr(W2*r)} قطعة`,`الأيام = ${toAr(P2)} ÷ ${toAr(W2*r)} = ${toAr(D2)}`],
+    ruleTxt:`أوجدي إنتاج العامل في اليوم الواحد أولاً، ثم إنتاج العمّال الجدد في اليوم، ثم الأيام = المطلوب ÷ الإنتاج اليوميّ`,
+    q:`ينتج ${toAr(W1)} عمّالٍ ${toAr(P1)} قطعةً في ${toAr(D1)} أيام. فكم يوماً يحتاج ${toAr(W2)} عمّالٍ لإنتاج ${toAr(P2)} قطعة؟`};
+}
+function fadeMakeDecDiv(){
+  const B=pick([20,25,30,40,50,60,75]),k=rand(3,12),rem=rand(1,B-1),A=B*k+rem; // مئويّات
+  if(A===225&&B===30)return fadeMakeDecDiv();
+  const ans=k,d=[k+1,k*10,k-1];
+  if(!_distinct4(ans,d))return fadeMakeDecDiv();
+  const T=pick([
+    {q:`غلّايةٌ سعتها ${_dec(A)} لتراً، وسعة الكوب الواحد ${_dec(B)} لتر. فكم كوباً ممتلئاً يمكن إعداده؟`,w:"كوبٍ"},
+    {q:`شريطٌ طوله ${_dec(A)} متراً، يُقصّ منه قطعٌ طول الواحدة ${_dec(B)} متر. فكم قطعةً كاملةً يمكن قصّها؟`,w:"قطعةٍ"},
+    {q:`خزّانٌ فيه ${_dec(A)} لتراً، وتُعبَّأ منه عبواتٌ سعة الواحدة ${_dec(B)} لتر. فكم عبوةً ممتلئةً تُعبَّأ؟`,w:"عبوةٍ"}]);
+  return{kind:"decdiv",ans,prompt:"كم العدد؟",distractors:d,
+    steps:[`نضرب العددين في ١٠٠ لنتخلّص من الفاصلة: ${_dec(A)} ⇒ ${toAr(A)}، و${_dec(B)} ⇒ ${toAr(B)}`,
+      `نقسم: ${toAr(A)} ÷ ${toAr(B)} = ${toAr(k)} والباقي ${toAr(rem)}`,
+      `الباقي ${toAr(rem)} لا يكفي لتمام ${T.w}، فنُسقطه: الجواب ${toAr(k)}`],
+    ruleTxt:`اضربي العددين في ١٠ أو ١٠٠ حتى يصيرا صحيحين، ثم اقسمي — وإن كان المطلوب «كاملاً/ممتلئاً» فأسقطي الباقي ولا تقرّبي لأعلى`,
+    q:T.q};
+}
+function fadeMakeConsec(){
+  if(pick([0,1])){
+    const n=pick([3,5]),m=rand(2,20),S=n*m,ans=m-(n-1)/2;
+    if(n===3&&S===18)return fadeMakeConsec();
+    const d=[m,ans+n-1,ans-1];
+    if(!_distinct4(ans,d))return fadeMakeConsec();
+    const w=n===3?"ثلاثة":"خمسة";
+    return{kind:"consec",ans,prompt:"كم العدد المطلوب؟",distractors:d,
+      steps:[`الأعداد متتالية (يزيد كلٌّ عن الذي قبله بواحد) ⇒ <b>الوسط = المجموع ÷ ${toAr(n)}</b>`,`${toAr(S)} ÷ ${toAr(n)} = ${toAr(m)} هو الأوسط`,
+        `الأصغر ${toAr((n-1)/2)} ${(n-1)/2===1?"خطوةٍ":"خطواتٍ"} قبل الوسط:<br>${toAr(m)} − ${toAr((n-1)/2)} = ${toAr(ans)}`],
+      ruleTxt:`في الأعداد المتتالية (عددها فردي): الوسط = المجموع ÷ العدد، ثم ارجعي من الوسط للأصغر خطوةً خطوة`,
+      q:`${w} أعدادٍ صحيحةٍ متتالية مجموعها ${toAr(S)}. ما أصغر هذه الأعداد؟`};
+  }
+  const a=rand(5,40); // ستّة أعدادٍ: a..a+5
+  const last=(a+3)+(a+4)+(a+5);if(last===324)return fadeMakeConsec();
+  const ans=last-9,d=[last-3,last-6,last/3];
+  if(!_distinct4(ans,d))return fadeMakeConsec();
+  return{kind:"consec",ans,prompt:"كم المجموع؟",distractors:d,
+    steps:[`كل عددٍ من الثلاثة الأخيرة أكبر من نظيره في الثلاثة الأولى بـ <b>٣</b> (الأول مع الرابع، والثاني مع الخامس…)`,
+      `فالفرق بين المجموعين = ٣ × ٣ = ٩`,`المجموع المطلوب = ${toAr(last)} − ٩ = ${toAr(ans)}`],
+    ruleTxt:`قارني الأعداد بنظائرها: كلٌّ من الثلاثة الأخيرة أكبر بـ٣ من نظيره، فالمجموع أكبر بـ٣×٣ = ٩`,
+    q:`ستّة أعدادٍ صحيحةٍ متتالية، مجموع الثلاثة الأخيرة منها ${toAr(last)}. فما مجموع الثلاثة الأولى؟`};
+}
+function fadeMakeAltSeq(){
+  const s1=rand(3,15),d1=rand(2,4),s2=rand(2,5),mul=pick([2,3]);
+  const odd=[0,1,2,3].map(function(i){return s1+d1*i}),even=[0,1,2,3].map(function(i){return s2*Math.pow(mul,i)});
+  if(odd[0]===11&&d1===2&&even[0]===8)return fadeMakeAltSeq();
+  const shown=[odd[0],even[0],odd[1],even[1],odd[2],even[2],odd[3]],ans=even[3];
+  const d=[even[2]+d1,odd[3]+d1,even[2]+(even[2]-even[1])];
+  if(!_distinct4(ans,d)||ans>400)return fadeMakeAltSeq();
+  return{kind:"altseq",ans,prompt:"ما العدد التالي؟",distractors:d,
+    steps:[`النمط متناوب: نفصل المواضع الفردية عن الزوجية — الفردية: ${toAr(odd.slice(0,4).join("، "))}، والزوجية: ${toAr(even.slice(0,3).join("، "))}`,
+      `الفردية تزيد ${toAr(d1)} في كل مرّة، والزوجية تُضرب في ${toAr(mul)}`,
+      `الموضع الثامن زوجيّ ⇒ ${toAr(even[2])} × ${toAr(mul)} = ${toAr(ans)}`],
+    ruleTxt:`إذا لم تنفع القاعدة على الأعداد المتجاورة فافصلي المواضع الفردية عن الزوجية وابحثي عن قاعدةٍ لكلٍّ منهما`,
+    // كل حدٍّ في خانةٍ مستقلّة وصفٌّ LTR صريح: الأرقام الهندية تفصلها «،» تُدمَج في تشغيلةٍ واحدة وتنعكس (UAX #9)
+    q:`أوجدي الحدّ التالي في النمط:<br><span style="display:inline-flex;direction:ltr;gap:12px;font-weight:800;margin-top:6px">${shown.map(function(x){return `<span>${toAr(x)}</span>`}).join("")}<span style="border-bottom:2px solid #6366F1;min-width:26px">؟</span></span>`};
+}
+function fadeMakeCubeFit(){
+  const e=pick([2,3,4]),dims=[rand(2,5),rand(2,5),rand(2,4)].map(function(x){return x*e+rand(0,e-1)});
+  const f=dims.map(function(x){return Math.floor(x/e)}),ans=f[0]*f[1]*f[2],V=dims[0]*dims[1]*dims[2];
+  if(dims.every(function(x){return x%e===0})||ans<2)return fadeMakeCubeFit();
+  if(e===3&&dims.slice().sort().join()==="6,8,12")return fadeMakeCubeFit();
+  const d=[Math.floor(V/(e*e*e)),dims.reduce(function(p,x){return p*Math.ceil(x/e)},1),f[0]*f[1]];
+  if(!_distinct4(ans,d))return fadeMakeCubeFit();
+  return{kind:"cubefit",ans,prompt:"كم مكعباً؟",distractors:d,
+    steps:[`نقسم كل بُعدٍ على ${toAr(e)} ونُسقط الباقي (لا نقطع المكعّبات): ${toAr(dims[0])}÷${toAr(e)} ⇒ ${toAr(f[0])}، ${toAr(dims[1])}÷${toAr(e)} ⇒ ${toAr(f[1])}، ${toAr(dims[2])}÷${toAr(e)} ⇒ ${toAr(f[2])}`,
+      `نضرب الأعداد الثلاثة: ${toAr(f[0])} × ${toAr(f[1])} × ${toAr(f[2])} = ${toAr(ans)}`],
+    ruleTxt:`لا تقسمي الحجم على الحجم — قد يبقى فراغٌ لا يتّسع لمكعّب. اقسمي كل بُعدٍ على حرف المكعّب وأسقطي الباقي ثم اضربي`,
+    q:`متوازي مستطيلاتٍ أبعاده: ${toAr(dims[0])} ، ${toAr(dims[1])} ، ${toAr(dims[2])} وحدات طول. أردنا ملأه بمكعّباتٍ طول حرف الواحد منها ${toAr(e)} وحدات طول. فكم أكبر عددٍ من المكعّبات يتّسع له؟`};
+}
+// ===== النرد المتدحرج ومثلثات الأعداد — ٥ ديسمبر (من ٤-س٦ و٤-س٢ في اختبار موهبة تجريبي) =====
+// · dice — **قاعدةٌ فيزيائية لا نمطٌ مخترَع**: في النرد القياسيّ مجموع كل وجهين متقابلين ٧. وتدحرج النرد ٩٠° حول
+//   محور الوجه الأيمن يُدير الأوجه الأربعة حوله دورةً واحدة: الأعلى الجديد = ٧ − اليسار القديم، واليسار الجديد = الأعلى القديم،
+//   والأيمن ثابت. (استُخرجت من أشكال ٤-س٦ الثلاثة ثم بُرهن أنها دورانٌ حقيقي لا مصادفة؛ الاتجاه الواحد كما في الاختبار.)
+//   المموّهات مسمّاة: عكسُ اتجاه التدحرج · تبديلٌ بلا «٧ −» · تغيّر الوجه الأيمن.
+// · numtri — **لا معيارَ منشوراً** لقواعد «العلاقة بين أعداد الشكل». الطريقة الوحيدة المعتمدة في تدريب الاستدلال الشكليّ العددي
+//   هي افتراض قاعدةٍ ثم **اختبارها على كل الأشكال المكتملة** لا على أولها. القواعد الثلاث هنا (مجموع الطرفين ÷ الرأس،
+//   مجموعهما − الرأس، حاصل ضربهما ÷ الرأس) **اجتهادٌ مني** أولاها قاعدة ٤-س٢ نفسها؛ ولا يُقبَل سؤالٌ تنطبق عليه أكثر من قاعدة.
+// ٣-س٢٥ (العجلة) **لم يُبنَ له تدريب**: مفتاح الكتاب «د» (حلقات) يخالف الهندسة المعروفة لمنحنى القلم داخل العجلة (منحنى
+// التروكويد القصير بلا حلقات)، فلا أُدرّب على ما أشكّ فيه قبل حسم صاحب المشروع.
+function fadeMakeDice(){
+  const faces=[1,2,3,4,5,6];let t,l,r,g=0;
+  do{t=pick(faces);l=pick(faces);r=pick(faces);g++}while(g<200&&(t===l||t===r||l===r||t+l===7||t+r===7||l+r===7));
+  const nx=function(a){return [7-a[1],a[0],a[2]]},f0=[t,l,r],f1=nx(f0),f2=nx(f1),f3=nx(f2);
+  if(f0[0]===2&&f0[1]===3&&f0[2]===1)return fadeMakeDice(); // بداية ٤-س٦
+  const ok=function(a){return a[0]!==a[1]&&a[0]!==a[2]&&a[1]!==a[2]&&a[0]+a[1]!==7&&a[0]+a[2]!==7&&a[1]+a[2]!==7};
+  const rev=[f2[1],7-f2[0],f2[2]],swp=[f2[1],f2[0],f2[2]],chg=[f3[0],f3[1],7-f3[2]];
+  const key=function(a){return a.join(",")},all=[f3,rev,swp,chg];
+  if(!all.every(ok)||new Set(all.map(key)).size!==4)return fadeMakeDice();
+  const T=function(a){return `أعلى ${toAr(a[0])}، يسار ${toAr(a[1])}، يمين ${toAr(a[2])}`};
+  const opts=shuffle(all.map(T));
+  const svg='<svg viewBox="0 0 440 110" width="100%" style="max-width:440px">'+trT4Die(f0[0],f0[1],f0[2],300,8)+trT4Die(f1[0],f1[1],f1[2],160,8)+trT4Die(f2[0],f2[1],f2[2],20,8)+'</svg>';
+  return{kind:"dice",frames:[f0,f1,f2,f3],choiceKind:"text",opts,ai:opts.indexOf(T(f3)),prompt:"كيف سيظهر النرد في الخطوة التالية؟",svg,
+    caption:"النرد يتدحرج في كل مرّةٍ خطوةً واحدة (الأقدم على اليمين)",
+    steps:[`نقارن النردين المتجاورين: الوجه الأيمن ثابت = ${toAr(r)}، فالتدحرج حول هذا الوجه`,
+      `من الخطوة الأولى للثانية: الأعلى ${toAr(f0[0])} صار يساراً (${toAr(f1[1])})، والأعلى الجديد ${toAr(f1[0])} = ٧ − ${toAr(f0[1])} (الوجهان المتقابلان مجموعهما ٧)`,
+      `نطبّق القاعدة نفسها على آخر نرد: الأعلى = ٧ − ${toAr(f2[1])} = ${toAr(f3[0])}، واليسار = الأعلى القديم ${toAr(f2[0])}، واليمين ثابت ${toAr(r)}`],
+    ruleTxt:`في النرد القياسيّ كل وجهين متقابلين مجموعهما ٧. اكتشفي القاعدة من النردين الأولين (ما الثابت؟ ما الذي انتقل؟) ثم طبّقيها على آخر نرد`,
+    passage:"",q:"اختاري ما يظهر في الخطوة التالية."};
+}
+function fadeMakeNumTri(){
+  const R=[
+    {k:"A",f:function(t,l,r){return (l+r)/t},txt:"(اليمين + اليسار) ÷ الرأس"},
+    {k:"B",f:function(t,l,r){return l+r-t},txt:"اليمين + اليسار − الرأس"},
+    {k:"C",f:function(t,l,r){return l*r/t},txt:"(اليمين × اليسار) ÷ الرأس"}];
+  const rule=pick(R),mk=function(){const t=rand(1,9),l=rand(2,12),r=pick([l,rand(2,12)]);return {t,l,r,m:rule.f(t,l,r)}};
+  const ex=[mk(),mk()],q3=mk();
+  const good=function(x){return Number.isInteger(x.m)&&x.m>0};
+  if(![ex[0],ex[1],q3].every(good))return fadeMakeNumTri();
+  // لا تنطبق على المثالين إلا القاعدة المقصودة
+  const fits=R.filter(function(q){return ex.every(function(e){return q.f(e.t,e.l,e.r)===e.m})});
+  if(fits.length!==1)return fadeMakeNumTri();
+  if(ex.some(function(e){return e.t===4&&e.l===10&&e.r===10})||(q3.t===7&&q3.l===7&&q3.r===7))return fadeMakeNumTri();
+  const d=R.filter(function(q){return q.k!==rule.k}).map(function(q){return q.f(q3.t,q3.l,q3.r)}).filter(function(x){return Number.isInteger(x)&&x>0&&x!==q3.m});
+  const ds=Array.from(new Set(d));while(ds.length<3){const x=q3.m+rand(1,4)*pick([1,-1]);if(x>0&&x!==q3.m&&ds.indexOf(x)<0)ds.push(x)}
+  const dd=ds.slice(0,3);if(!_distinct4(q3.m,dd))return fadeMakeNumTri();
+  const tri=function(cx,col,t,l,r,m,mc){
+    const c=function(x,y,v){return '<circle cx="'+x+'" cy="'+y+'" r="13" fill="#fff" stroke="'+col+'" stroke-width="1.6"/><text x="'+x+'" y="'+(y+5)+'" font-size="14" text-anchor="middle" font-weight="700" fill="#334155">'+v+'</text>'};
+    return '<g><polygon points="'+cx+',18 '+(cx-48)+',102 '+(cx+48)+',102" fill="none" stroke="'+col+'" stroke-width="1.8"/>'+c(cx,18,toAr(t))+c(cx-48,102,toAr(l))+c(cx+48,102,toAr(r))+'<text x="'+cx+'" y="80" font-size="18" text-anchor="middle" font-weight="800" fill="'+(mc||"#7C3AED")+'">'+m+'</text></g>'};
+  const svg='<svg viewBox="0 0 400 124" width="100%" style="max-width:400px">'+tri(334,"#9D174D",ex[0].t,ex[0].l,ex[0].r,toAr(ex[0].m))+tri(200,"#D97706",ex[1].t,ex[1].l,ex[1].r,toAr(ex[1].m))+tri(66,"#65A30D",q3.t,q3.l,q3.r,"؟","#B91C1C")+'</svg>';
+  const v=function(e){return `${toAr(e.l)} + ${toAr(e.r)} ، الرأس ${toAr(e.t)} ⇒ ${toAr(e.m)}`};
+  return{kind:"numtri",ans:q3.m,prompt:"ما العدد الذي يحلّ مكان ؟",distractors:dd,svg,
+    caption:"العدد في وسط كلّ مثلث ناتجٌ عن أعداده الثلاثة بقاعدةٍ واحدة",
+    steps:[`نجرّب قاعدةً على الشكل الأول ثم <b>نختبرها على الثاني</b> قبل أن نعتمدها`,
+      `القاعدة التي تنطبق على الشكلين: ${rule.txt} — الأول: ${v(ex[0])}، والثاني: ${v(ex[1])}`,
+      `نطبّقها على الثالث: ${rule.txt} = ${toAr(q3.m)}`],
+    ruleTxt:`افترضي قاعدةً من أعداد الشكل الأول، ثم اختبريها على الشكل الثاني؛ فإن لم تنطبق على الاثنين فجرّبي غيرها — ثم طبّقي الصحيحة على الثالث`,
+    q:`ما العدد الذي يجب وضعه مكان ؟`};
+}
+// ===== جمع الكسور المختلفة المقام + تحويل الكلمات إلى كسور — ٦ ديسمبر =====
+// السبب (ملاحظة صاحب المشروع على ورقة ٦ ديسمبر + السجلّ): في ١-س١ («ربع يومه وثلث يومه») لم تعرف كتابة «ربع» و«ثلث»
+// كسوراً، وبعد الشرح جمعتهما **٢/٧** (بسطٌ على بسط ومقامٌ على مقام). والسجلّ يؤيّده: اختارت «٦/٢١» (= ٢/٧ مختصراً) في آخر
+// جلستين، بعد ست إجاباتٍ صحيحة بالموضع ٤ نفسه دائماً.
+// **المعيار:** جمع الكسور المختلفة المقام بتوحيد المقام ثم جمع البسطين وإبقاء المقام (CCSS 5.NF.A.1) — الإجراء المكسور
+// «جمع البسطين والمقامين» من الأخطاء الإجرائية المسمّاة المعروفة في تعلّم الكسور (فكرة BUGGY المعتمدة عندنا في MATH_BUGS للأعداد
+// الصحيحة؛ هنا يُسمّى داخل المولِّد لأن MATH_BUGS للأعداد الصحيحة). وخطوة «الكلمة ⇐ كسر» (ربع = ١/٤…) أُضيفت بطلبه.
+const FR_WORDS=[["نصف",2],["ثلث",3],["ربع",4],["خمس",5],["سدس",6],["ثمن",8],["عشر",10]];
+const FR_ACT=[["المدرسة","النوم"],["اللعب","القراءة"],["الدراسة","الراحة"],["الرياضة","الواجبات"]];
+function _gcd(a,b){return b?_gcd(b,a%b):a}
+function _frs(n,d){const g=_gcd(n,d);return toAr(n/g)+"/"+toAr(d/g)}      // نصٌّ مختصَر
+function _frv(n,d){return n/d}
+// صفّ مضاعفات عدد حتى المضاعف المشترك — كل مضاعفٍ في خانةٍ مستقلّة (الأرقام الهندية تفصلها «،» تُدمَج في تشغيلةٍ واحدة وتنعكس؛ UAX #9)
+function _mulRow(d,L){let h="";for(let m=d;m<=L;m+=d)h+=`<span style="display:inline-block;margin:0 5px;font-weight:${m===L?800:500};${m===L?"color:#059669":""}">${toAr(m)}</span>`;return h}
+function fadeMakeFracAdd(){
+  const w1=pick(FR_WORDS),w2=pick(FR_WORDS),d1=w1[1],d2=w2[1];
+  if(d1===d2)return fadeMakeFracAdd();
+  const L=d1*d2/_gcd(d1,d2);if(L>40)return fadeMakeFracAdd();
+  const a=L/d1,b=L/d2,S=a+b;                        // البسطان بعد توحيد المقام
+  if(S>=L)return fadeMakeFracAdd();                 // المجموع < ١ لسؤال «المتبقي»
+  const kind=pick(["remain","sum"]);
+  if(kind==="remain"&&((d1===4&&d2===3)||(d1===3&&d2===4)))return fadeMakeFracAdd(); // سؤال الاختبار نفسه
+  const bug=[2,d1+d2],bugS=_frs(bug[0],bug[1]);     // جمعُ البسطين والمقامين: (١+١)/(د١+د٢)
+  const ansN=kind==="remain"?L-S:S,ans=_frs(ansN,L);
+  const dist=kind==="remain"?[bugS,_frs(S,L),_frs(L-bug[0]*L/bug[1],L)]:[bugS,_frs(L-S,L),_frs(2,Math.max(d1,d2))];
+  // الأعداد الكسرية يجب أن تختلف قيمةً لا نصّاً فقط
+  const vals=[ansN/L].concat(dist.map(function(t){const m=t.split("/").map(function(x){return parseInt(x.replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c)}),10)});return m[0]/m[1]}));
+  if(new Set(vals.map(function(v){return v.toFixed(6)})).size!==4)return fadeMakeFracAdd();
+  if(dist.some(function(t){return /^٠|\/٠/.test(t)}))return fadeMakeFracAdd();
+  const opts=shuffle([ans].concat(dist));
+  const bugNames={};bugNames[dist[0]]="fr_add_denoms";   // ٢/(د١+د٢): جمعُ البسطين والمقامين معاً
+  bugNames[dist[1]]=kind==="remain"?"fr_forgot_subtract":"fr_gave_remainder";  // أعطت المجموع بلا طرح · أعطت المتبقّي بدل المجموع
+  bugNames[dist[2]]=kind==="remain"?"fr_subtract_bug_sum":"fr_two_over_larger";
+  const n1=pick([["محمد","يقضي","أكل"],["خالد","يقضي","أكل"],["سارة","تقضي","أكلت"],["نورة","تقضي","أكلت"]]);
+  const act=pick(FR_ACT);
+  const q=kind==="remain"
+    ?`${n1[0]} ${n1[1]} ${w1[0]} يومه في ${act[0]}، و${w2[0]} يومه في ${act[1]}. ما الكسر المتبقّي من يومه؟`
+    :`${n1[0]} ${n1[2]} ${w1[0]} كعكةٍ صباحاً، و${w2[0]} الكعكة نفسها مساءً. ما الكسر الذي ${n1[2]==="أكل"?"أكله":"أكلته"} من الكعكة في اليوم كلّه؟`;
+  const Lw=toAr(L),g=_gcd(ansN,L);
+  const steps=[`نحوّل الكلمتين إلى كسرين:<br>${w1[0]} = ١/${toAr(d1)}<br>${w2[0]} = ١/${toAr(d2)}`,
+    `المقامان مختلفان فنوحّدهما. نكتب <b>مضاعفات كل مقام</b> حتى يظهر عددٌ مشترك:<br>مضاعفات ${toAr(d1)}: ${_mulRow(d1,L)}<br>مضاعفات ${toAr(d2)}: ${_mulRow(d2,L)}<br>أوّل عددٍ مشترك = ${Lw} فهو المقام الجديد`,
+    `نحوّل كل كسرٍ إلى مقام ${Lw}:<br>١/${toAr(d1)} = ${toAr(a)}/${Lw}<br>١/${toAr(d2)} = ${toAr(b)}/${Lw}`,
+    `نجمع <b>البسطين فقط</b> ونُبقي المقام:<br>${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${toAr(S)}/${Lw}<br>ولا نجمع المقامين: ٢/${toAr(d1+d2)} ليس الجواب`]
+    .concat(kind==="remain"?[`اليوم كلّه واحدٌ صحيح، ونكتبه بالمقام نفسه: اليوم مقسومٌ إلى ${Lw} جزءاً فـ<br>١ = ${Lw}/${Lw}`,`المتبقّي = الكلّ − المجموع:<br>${Lw}/${Lw} − ${toAr(S)}/${Lw} = ${toAr(L-S)}/${Lw}${g>1?`<br>نختصر: ${ans}`:""}`]:(g>1?[`نختصر:<br>${toAr(S)}/${Lw} = ${ans}`]:[]));
+  return{kind:"fracadd",bugNames,choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",steps,passage:"",
+    ruleTxt:`حوّلي الكلمة إلى كسر (ربع = ١/٤ ، ثلث = ١/٣ …)، ووحّدي المقامين، ثم اجمعي البسطين فقط ولا تجمعي المقامين. وفي «المتبقّي» اطرحي المجموع من ١`,q};
+}
+// ===== المضاعف المشترك الأصغر — ٦ ديسمبر (هيا لم تعرفه في ١-س١) =====
+// **المعيار:** CCSS 6.NS.B.4 (المضاعف المشترك الأصغر لعددين) وطريقتُه المعتمدة في المناهج: كتابة مضاعفات كل عددٍ حتى يظهر أوّل عددٍ مشترك.
+// المموّهات مسمّاة: حاصل الضرب (مشتركٌ لكنّه ليس الأصغر حين يوجد أصغر منه) · الأكبر من العددين (ليس مضاعفاً للآخر)
+// · ضعف الجواب (مشتركٌ ليس الأصغر) · المجموع.
+function fadeMakeLcm(){
+  const a=rand(2,12),b=rand(2,12);if(a===b)return fadeMakeLcm();
+  const L=a*b/_gcd(a,b);if(L>60)return fadeMakeLcm();
+  const pool=[a*b,Math.max(a,b),2*L,a+b,L+Math.max(a,b)].filter(function(x){return x!==L&&x>0});
+  const dist=Array.from(new Set(pool)).slice(0,3);if(dist.length<3)return fadeMakeLcm();
+  const ctx=pick([0,1]);
+  const bugNames={};[[a*b,"lcm_product"],[Math.max(a,b),"lcm_larger_number"],[2*L,"lcm_double"],[a+b,"lcm_sum"],[L+Math.max(a,b),"lcm_plus_larger"]].forEach(function(x){if(x[0]!==L&&bugNames[x[0]]==null)bugNames[x[0]]=x[1]});
+  return{kind:"lcm",bugNames,ans:L,prompt:"ما العدد المطلوب؟",distractors:dist,
+    steps:[`نكتب مضاعفات كل عدد حتى يظهر عددٌ مشترك:<br>مضاعفات ${toAr(a)}: ${_mulRow(a,L)}<br>مضاعفات ${toAr(b)}: ${_mulRow(b,L)}`,
+      `أوّل عددٍ يظهر في الصفّين = ${toAr(L)}`+(a*b!==L?`<br>وليس ${toAr(a*b)} (حاصل الضرب): هو مشتركٌ لكنّه أكبر من الأصغر`:"")],
+    ruleTxt:`اكتبي مضاعفات كل عددٍ بالترتيب حتى يظهر أوّل عددٍ مشترك بين الصفّين — هذا هو المضاعف المشترك الأصغر`,
+    q:ctx?`ما أصغر عددٍ يقبل القسمة على ${toAr(a)} وعلى ${toAr(b)} معاً؟`:`نريد توحيد مقامَي الكسرين ١/${toAr(a)} و١/${toAr(b)}. ما أصغر مقامٍ مشترك يمكن استعماله؟`};
+}
+// ===== الواحد ناقص كسر — ٦ ديسمبر (هيا لم تعرف «١ − ٧/١٢») =====
+// **المعيار:** CCSS 4.NF.B.3 (فهم الكسر a/b مجموعَ أجزاءٍ، والواحدُ b/b) — نُحوّل الواحد إلى كسرٍ مقامُه مقام المطروح ثم نطرح البسطين.
+// نموذج الشريط (bar model) كما في ratiopart. المموّهات مسمّاة: طرحُ ١ من البسط (n−1)/d · المطروحُ نفسه n/d ·
+// استعمالُ المطروح مقاماً (d−n)/n.
+function fadeMakeOneMinus(){
+  const d=pick([4,5,6,8,10,12]),n=rand(1,d-1),r=d-n,ans=_frs(r,d);
+  const dist=[_frs(n-1>0?n-1:n+1,d),_frs(n,d),_frs(r,n)];
+  const vs=[r/d].concat([(n-1>0?n-1:n+1)/d,n/d,r/n]);
+  if(new Set(vs.map(function(v){return v.toFixed(6)})).size!==4||dist.some(function(t){return /^٠/.test(t)}))return fadeMakeOneMinus();
+  const cell=Math.min(34,Math.floor(300/d)),W=cell*d;
+  let bar='<svg viewBox="0 0 '+(W+4)+' 40" width="'+(W+4)+'" height="40" style="direction:ltr" role="img">';
+  for(let i=0;i<d;i++)bar+='<rect x="'+(2+i*cell)+'" y="4" width="'+cell+'" height="30" fill="'+(i<n?"#C4B5FD":"#fff")+'" stroke="#6D28D9" stroke-width="1.5"/>';
+  bar+='</svg>';
+  const word=pick([0,1]),who=pick([["أكلتْ سارة","الكعكة"],["شرب محمد","العصير"]]);
+  const opts=shuffle([ans].concat(dist));
+  const q=(word?`${who[0]} ${toAr(n)}/${toAr(d)} من ${who[1]}. ما الكسر المتبقّي؟`:`ما ناتج العملية؟<div dir="ltr" style="unicode-bidi:isolate;font-size:22px;font-weight:800;margin-top:4px">١ − ${toAr(n)}/${toAr(d)}</div>`)+`<div style="margin-top:8px;display:flex;justify-content:center">${bar}</div><div style="font-size:12px;color:#64748B;margin-top:2px">الشريط كلّه = ١ وفيه ${toAr(d)} أجزاءٍ متساوية، والمظلّل ${toAr(n)} منها</div>`;
+  const bugNames={};bugNames[dist[0]]="one_minus_num_minus_one";bugNames[dist[1]]="one_minus_gave_subtrahend";bugNames[dist[2]]="one_minus_num_as_denom";
+  return{kind:"onemin",bugNames,choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",passage:"",
+    steps:[`الواحد الصحيح (الشريط كلّه) فيه ${toAr(d)} أجزاءٍ متساوية، فنكتبه بمقام ${toAr(d)}:<br>١ = ${toAr(d)}/${toAr(d)}`,
+      `نطرح البسطين ونُبقي المقام:<br>${toAr(d)}/${toAr(d)} − ${toAr(n)}/${toAr(d)} = ${toAr(r)}/${toAr(d)}`+(_gcd(r,d)>1?`<br>نختصر: ${ans}`:""),
+      `نتأكّد بالشريط: غير المظلّل ${toAr(r)} من ${toAr(d)} جزءاً`],
+    ruleTxt:`حوّلي الواحد إلى كسرٍ مقامُه مقام الكسر (١ = ٥/٥ ، ١ = ١٢/١٢ …) ثم اطرحي البسطين فقط وأبقي المقام`,q};
+}
 function fadeMakeQuestion(){
   if(fadeTopic==="median")return fadeMakeMedian();
   if(fadeTopic==="percent")return fadeMakePercent();
@@ -2933,6 +3230,16 @@ function fadeMakeQuestion(){
   if(fadeTopic==="shaded")return fadeMakeShaded();
   if(fadeTopic==="perim")return fadeMakePerim();
   if(fadeTopic==="anglesum")return fadeMakeAngleSum();
+  if(fadeTopic==="workdays")return fadeMakeWorkDays();
+  if(fadeTopic==="decdiv")return fadeMakeDecDiv();
+  if(fadeTopic==="consec")return fadeMakeConsec();
+  if(fadeTopic==="altseq")return fadeMakeAltSeq();
+  if(fadeTopic==="cubefit")return fadeMakeCubeFit();
+  if(fadeTopic==="dice")return fadeMakeDice();
+  if(fadeTopic==="fracadd")return fadeMakeFracAdd();
+  if(fadeTopic==="lcm")return fadeMakeLcm();
+  if(fadeTopic==="onemin")return fadeMakeOneMinus();
+  if(fadeTopic==="numtri")return fadeMakeNumTri();
   return fadeMakeSeq();
 }
 // ===== مقطعُ شرحٍ يُشاهَد خطوةً خطوة — طلب صاحب المشروع، ٢٩ أغسطس =====
@@ -2953,7 +3260,7 @@ function fadeMakeQuestion(){
 const CLIP_MAKERS={seq:fadeMakeSeq,median:fadeMakeMedian,percent:fadeMakePercent,
   cube:fadeMakeCube,pyramid:fadeMakePyramid,angles:fadeMakeAngles,
   circle:fadeMakeCircle,parallelogram:fadeMakeParallelogram,triangle:fadeMakeTriangle,
-  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy};
+  prismvol:fadeMakePrismVol,prismsurf:fadeMakePrismSurf,agechain:fadeMakeAgeChain,clock:fadeMakeClock,shaded:fadeMakeShaded,perim:fadeMakePerim,anglesum:fadeMakeAngleSum,unreal:fadeMakeUnreal,ratiopart:fadeMakeRatioPart,analogy:fadeMakeAnalogy,workdays:fadeMakeWorkDays,decdiv:fadeMakeDecDiv,consec:fadeMakeConsec,altseq:fadeMakeAltSeq,cubefit:fadeMakeCubeFit,dice:fadeMakeDice,numtri:fadeMakeNumTri,fracadd:fadeMakeFracAdd,lcm:fadeMakeLcm,onemin:fadeMakeOneMinus};
 function clipTopicMeta(key){
   for(const t of FADE_TOPICS)if(t.key===key)return t;
   return null;
@@ -3272,8 +3579,9 @@ function fadeChoose(i){
     fadeStage4Count++;
   }
   const elapsed=fadeShownAt?Date.now()-fadeShownAt:null;
+  const nbug=(!ok&&fadeCur&&fadeCur.bugNames)?fadeCur.bugNames[String((fadeCur.opts||[])[i])]:null;
   logAnswer("fade_"+fadeTopic,"stage"+fadeStage,ok,
-    fadeAnsText(fadeCur,i)+(sbug?" · "+sbug:""),null,elapsed,
+    fadeAnsText(fadeCur,i)+(sbug?" · "+sbug:"")+(nbug?" · "+nbug:""),null,elapsed,
     {q_text:fadeQText(fadeCur)});
   // التسرّع يُقاس من ظهور الخيارات لا من ظهور السؤال، فبوّابةٌ تُبطئها لا تُخفيه
   if(elapsed!=null&&fadeStage>=2){
@@ -3449,7 +3757,7 @@ function renderFade(){
       <div style="background:#EEF2FF;border-inline-start:4px solid #6366F1;border-radius:10px;padding:14px;font-size:16px;line-height:1.9;color:#312E81;margin-bottom:12px">${c.passage}</div>
       <div style="font-size:15px;font-weight:700;color:#334155;text-align:center">${c.q}</div>
     </div>`;
-  } else if(c.kind==="angles"||c.kind==="mirror"||c.kind==="rotate"||c.kind==="circle"||c.kind==="parallelogram"||c.kind==="triangle"||c.kind==="prismvol"||c.kind==="prismsurf"||c.kind==="clock"||c.kind==="shaded"||c.kind==="perim"||c.kind==="anglesum"){
+  } else if(c.kind==="angles"||c.kind==="mirror"||c.kind==="rotate"||c.kind==="circle"||c.kind==="parallelogram"||c.kind==="triangle"||c.kind==="prismvol"||c.kind==="prismsurf"||c.kind==="clock"||c.kind==="shaded"||c.kind==="perim"||c.kind==="anglesum"||c.kind==="dice"||c.kind==="numtri"){
     const caption=c.caption?`<div style="font-size:12px;color:#64748B;margin-top:4px">${c.caption}</div>`:"";
     seqBox=`<div style="text-align:center;background:#F8FAFC;border-radius:14px;padding:16px 10px 10px;margin-bottom:16px">
       ${c.svg}
@@ -20882,6 +21190,28 @@ const TRIAL_EXAMS=[{id:"t1",name:"الاختبار الأول",
   {q:"أحمد وعائلته مسافرين، وجدوا صالة المطار مزدحمة، فما السبب؟",c:["هناك عاصفة جوية.","بدء الإجازة الصيفية.","تأخر موعد الرحلات القادمة.","تعطل أجهزة الجوازات في المطار."],a:3}
 ]}];
 let trialEx=null,trialIdx=0,trialSel=-1,trialRes=[],trialShownAt=0,trialDone=false;
+// ٥ ديسمبر: «ما تركتِه» في شاشة النتيجة **باسم النوع فقط** (لا نصّ السؤال ولا الجواب) ثم زرٌّ لتقوية
+// النوع المطابق — أسئلةٌ مولَّدة جديدة لا أسئلة الاختبار، فلا ينكشف المفتاح (قرار ٢٥ نوفمبر باقٍ).
+// الربط **يدويٌّ بتطابق الطريقة** مع موضوعٍ في FADE_TOPICS؛ ما لا موضوعَ مطابقاً له يُترك بلا ربط
+// (٣٠ مربوطاً ثم ٤٠ بعد أنواع ٥ ديسمبر السبعة)، فلا يُخترع له زرٌّ. المفتاح: رقم السؤال في الاختبار (١…٢٥).
+const TRIAL_FADE={
+  t1:{1:"fracadd",2:"consec",6:"logic",12:"analogy",13:"analogy",14:"analogy",15:"analogy",22:"unreal",23:"unreal",24:"unreal"},
+  t2:{1:"ratiopart",2:"workdays",4:"percent",6:"median",12:"analogy",13:"analogy",14:"unreal",15:"unreal",21:"logic",22:"logic"},
+  t3:{2:"cube",3:"decdiv",4:"ratiopart",9:"workdays",15:"analogy",16:"analogy",17:"analogy",20:"reading",21:"reading",22:"logic"},
+  t4:{1:"workdays",2:"numtri",4:"cubefit",6:"dice",9:"logic",10:"consec",19:"altseq",21:"analogy",22:"analogy",23:"analogy",24:"analogy"}
+};
+function trialSkipped(){ // {byTopic:{key:[أرقام]}, unmapped:[أرقام]} للجلسة الجارية
+  const ex=trialEx,m=TRIAL_FADE[ex.id]||{},o={byTopic:{},unmapped:[]};
+  trialRes.forEach(function(sel,i){if(sel!==-1)return;const k=m[i+1];
+    if(k)(o.byTopic[k]=o.byTopic[k]||[]).push(i+1);else o.unmapped.push(i+1)});
+  return o;
+}
+function trialFadeGo(key){
+  const ex=trialEx,sk=trialSkipped(),nums=(sk.byTopic[key]||[]);
+  try{logAnswer("trial",ex.id+"_skipfade",null,"طلبت تدريب النوع بعد الترك · "+key+" · أسئلة "+nums.map(toAr).join("،"),
+    ex.id+"_skipfade_"+key,null)}catch(e){}
+  startFade(key);
+}
 function goTrialMenu(){mode="trialMenu";window.scrollTo(0,0);render()}
 function startTrial(id){
   trialEx=TRIAL_EXAMS.filter(function(e){return e.id===id})[0];if(!trialEx)return goTrialMenu();
@@ -20913,6 +21243,15 @@ function renderTrialMenu(){
   <div class="modes">${TRIAL_EXAMS.map(function(e){return `<button class="mode full" style="background:#7C3AED;border-color:#7C3AED" onclick="startTrial('${e.id}')">
     <span class="m-name">📝 ${e.name}</span><div class="m-sub">${toAr(e.items.length)} سؤالاً — ${e.items.filter(function(x){return x.unsure}).length?toAr(e.items.filter(function(x){return x.unsure}).length)+" منها مفتاحُه اجتهادٌ لا من الكتاب":"بمفتاح الكتاب"}</div></button>`}).join("")}</div>`;
 }
+function trialSkipHTML(){
+  const sk=trialSkipped(),keys=Object.keys(sk.byTopic),nAll=keys.reduce(function(n,k){return n+sk.byTopic[k].length},0)+sk.unmapped.length;
+  if(!nAll)return"";
+  const rows=keys.map(function(k){const t=FADE_TOPICS.filter(function(x){return x.key===k})[0];if(!t)return"";
+    return `<button class="btn" style="background:#F5F3FF;color:#4C1D95;border:1px solid #C4B5FD;margin:6px 0;text-align:right" onclick="trialFadeGo('${k}')">${t.icon} ${t.label} — تدرّبي <span style="opacity:.7">(${toAr(sk.byTopic[k].length)})</span></button>`}).join("");
+  return `<div class="tr-skip" style="background:#FAF5FF;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.9;color:#4C1D95">
+    تركتِ <b>${toAr(nAll)}</b> ${nAll===1?"سؤالاً":"أسئلة"} بلا إجابة.${rows?" هذه أنواعُها — اختاري ما تريدين التدرّب عليه:":""}${rows}
+    ${sk.unmapped.length?`<div style="color:#64748B;margin-top:6px">${toAr(sk.unmapped.length)} منها ليس لها تدريبٌ جاهز بعد.</div>`:""}</div>`;
+}
 function renderTrialResult(){
   const ex=trialEx,sure=[],uns=[];
   ex.items.forEach(function(it,i){
@@ -20923,6 +21262,7 @@ function renderTrialResult(){
   app.innerHTML=`<div class="card">
     <div class="score-row"><span class="score-big" style="color:#7C3AED">${toAr(sum(sure))}</span><span class="score-total">/ ${toAr(sure.length)}</span><span class="score-pct">${uns.length?"مفتاحٌ مؤكَّد":"الدرجة"}</span></div>
     ${uns.length?`<div style="color:#64748B;font-size:14px;margin-bottom:12px">والاجتهاديّة (${toAr(uns.length)}): ${toAr(sum(uns))} من ${toAr(uns.length)} — مفتاحُها من حلّي لا من الكتاب، فلا تُحتسب مؤكَّدة.</div>`:""}
+    ${trialSkipHTML()}
     <button class="btn" style="background:#7C3AED" onclick="startTrial('${ex.id}')">🔁 أعيدي الاختبار</button>
     <button class="link-btn" onclick="goTrialMenu()">→ اختبار موهبة تجريبي</button>
     <button class="link-btn" onclick="home()">→ الرئيسية</button></div>`;
