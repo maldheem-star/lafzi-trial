@@ -3134,6 +3134,8 @@ function _frs(n,d){const g=_gcd(n,d);return toAr(n/g)+"/"+toAr(d/g)}      // ن�
 function _frv(n,d){return n/d}
 // صفّ مضاعفات عدد حتى المضاعف المشترك — كل مضاعفٍ في خانةٍ مستقلّة (الأرقام الهندية تفصلها «،» تُدمَج في تشغيلةٍ واحدة وتنعكس؛ UAX #9)
 function _mulRow(d,L){let h="";for(let m=d;m<=L;m+=d)h+=`<span style="display:inline-block;margin:0 5px;font-weight:${m===L?800:500};${m===L?"color:#059669":""}">${toAr(m)}</span>`;return h}
+// سطر معادلةٍ واحدٌ بلا عربية، معزولٌ اتجاهاً: يُقرأ من اليسار كما تُكتب الرياضيات (UAX #9)
+function _eqLine(t){return `<div dir="ltr" style="unicode-bidi:isolate;font-size:18px;font-weight:800;margin:4px 0">${t}</div>`}
 function fadeMakeFracAdd(){
   const w1=pick(FR_WORDS),w2=pick(FR_WORDS),d1=w1[1],d2=w2[1];
   if(d1===d2)return fadeMakeFracAdd();
@@ -3164,7 +3166,12 @@ function fadeMakeFracAdd(){
     `نحوّل كل كسرٍ إلى مقام ${Lw}:<br>١/${toAr(d1)} = ${toAr(a)}/${Lw}<br>١/${toAr(d2)} = ${toAr(b)}/${Lw}`,
     `نجمع <b>البسطين فقط</b> ونُبقي المقام:<br>${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${toAr(S)}/${Lw}<br>ولا نجمع المقامين: ٢/${toAr(d1+d2)} ليس الجواب`]
     .concat(kind==="remain"?[`اليوم كلّه واحدٌ صحيح، ونكتبه بالمقام نفسه: اليوم مقسومٌ إلى ${Lw} جزءاً فـ<br>١ = ${Lw}/${Lw}`,`المتبقّي = الكلّ − المجموع:<br>${Lw}/${Lw} − ${toAr(S)}/${Lw} = ${toAr(L-S)}/${Lw}${g>1?`<br>نختصر: ${ans}`:""}`]:(g>1?[`نختصر:<br>${toAr(S)}/${Lw} = ${ans}`]:[]));
-  return{kind:"fracadd",bugNames,choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",steps,passage:"",
+  // ما يُعرض بعد الإجابة: الحلّ كاملاً بالأرقام نفسها، لا آخر خطوةٍ وحدها (كانت تعرض «٢/٧ ليس الجواب» بلا سياق)
+  const f1="١/"+toAr(d1),f2="١/"+toAr(d2),sL=toAr(S)+"/"+Lw;
+  const why=`الحلّ كاملاً:`+_eqLine(`${f1} + ${f2} = ${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${sL}`)
+    +(kind==="remain"?`المتبقّي = ١ − المجموع:`+_eqLine(`${Lw}/${Lw} − ${sL} = ${toAr(L-S)}/${Lw}${g>1?" = "+ans:""}`)
+      :(g>1?`بعد الاختصار:`+_eqLine(`${sL} = ${ans}`):""));
+  return{kind:"fracadd",why,bugNames,choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",steps,passage:"",
     ruleTxt:`حوّلي الكلمة إلى كسر (ربع = ١/٤ ، ثلث = ١/٣ …)، ووحّدي المقامين، ثم اجمعي البسطين فقط ولا تجمعي المقامين. وفي «المتبقّي» اطرحي المجموع من ١`,q};
 }
 // ===== المضاعف المشترك الأصغر — ٦ ديسمبر (هيا لم تعرفه في ١-س١) =====
@@ -3201,7 +3208,8 @@ function fadeMakeOneMinus(){
   const opts=shuffle([ans].concat(dist));
   const q=(word?`${who[0]} ${toAr(n)}/${toAr(d)} من ${who[1]}. ما الكسر المتبقّي؟`:`ما ناتج العملية؟<div dir="ltr" style="unicode-bidi:isolate;font-size:22px;font-weight:800;margin-top:4px">١ − ${toAr(n)}/${toAr(d)}</div>`)+`<div style="margin-top:8px;display:flex;justify-content:center">${bar}</div><div style="font-size:12px;color:#64748B;margin-top:2px">الشريط كلّه = ١ وفيه ${toAr(d)} أجزاءٍ متساوية، والمظلّل ${toAr(n)} منها</div>`;
   const bugNames={};bugNames[dist[0]]="one_minus_num_minus_one";bugNames[dist[1]]="one_minus_gave_subtrahend";bugNames[dist[2]]="one_minus_num_as_denom";
-  return{kind:"onemin",bugNames,choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",passage:"",
+  const why=`الحلّ كاملاً:`+_eqLine(`١ − ${toAr(n)}/${toAr(d)} = ${toAr(d)}/${toAr(d)} − ${toAr(n)}/${toAr(d)} = ${toAr(r)}/${toAr(d)}${_gcd(r,d)>1?" = "+ans:""}`);
+  return{kind:"onemin",why,bugNames,choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",passage:"",
     steps:[`الواحد الصحيح (الشريط كلّه) فيه ${toAr(d)} أجزاءٍ متساوية، فنكتبه بمقام ${toAr(d)}:<br>١ = ${toAr(d)}/${toAr(d)}`,
       `نطرح البسطين ونُبقي المقام:<br>${toAr(d)}/${toAr(d)} − ${toAr(n)}/${toAr(d)} = ${toAr(r)}/${toAr(d)}`+(_gcd(r,d)>1?`<br>نختصر: ${ans}`:""),
       `نتأكّد بالشريط: غير المظلّل ${toAr(r)} من ${toAr(d)} جزءاً`],
@@ -3798,7 +3806,7 @@ function renderFade(){
     if(fadeStage===2)hint=`<div style="background:#F0FDF4;border-inline-start:4px solid #10B981;border-radius:12px;padding:14px;margin-bottom:14px;font-size:15px">القاعدة معطاة: <b>${c.ruleTxt}</b>. طبّقيها لإيجاد الإجابة.</div>`;
     else if(fadeStage===3)hint=`<div style="background:#FEF3C7;border-radius:12px;padding:14px;margin-bottom:14px;font-size:15px;color:#B45309"><b>اكتشفي القاعدة بنفسك</b> ثم طبّقيها.</div>`;
     else if(fadeStage===4&&fadeStage4Support)hint=`<div style="background:#FEF9C3;border-inline-start:4px solid #EAB308;border-radius:12px;padding:14px;margin-bottom:14px;font-size:15px;color:#854D0E">🌱 ما عليك، مراجعة سريعة: <b>${c.ruleTxt}</b>. جاوبي صح مرتين ليختفي التذكير.</div>`;
-    const why=fadeLocked?`<div class="why" style="margin-bottom:10px">${fadePicked===c.ai?"✓ "+(fadeStage===4?"حللتِها وحدك! 🌟":"أحسنتِ"):"الصحيحة بالأخضر"}: ${c.kind==="seq"?(c.op+" = "+toAr(c.ans)):c.steps[c.steps.length-1]}.</div><button class="btn" style="background:${fadeStage===4?'#059669':'#D97706'}" onclick="${fadeStage===4?'fadeStage4Next()':'fadeAdvance()'}">${fadeStage===4?'سؤال جديد ←':'التالي ←'}</button>`:"";
+    const why=fadeLocked?`<div class="why" style="margin-bottom:10px">${fadePicked===c.ai?"✓ "+(fadeStage===4?"حللتِها وحدك! 🌟":"أحسنتِ"):"الصحيحة بالأخضر"}: ${c.kind==="seq"?(c.op+" = "+toAr(c.ans)):(c.why||c.steps[c.steps.length-1])}${c.why?"":"."}</div><button class="btn" style="background:${fadeStage===4?'#059669':'#D97706'}" onclick="${fadeStage===4?'fadeStage4Next()':'fadeAdvance()'}">${fadeStage===4?'سؤال جديد ←':'التالي ←'}</button>`:"";
     const mtr=fadeStage<4?`<div style="font-size:13px;color:#64748B;text-align:center;margin-top:10px">جاوبي صح مرتين متتاليتين للانتقال (${toAr(fadeStreak)}/${toAr(FADE_REQ)})</div>`
       :fadeStage4Support?`<div style="font-size:13px;color:#854D0E;text-align:center;margin-top:10px">🌱 مراجعة: (${toAr(fadeRecoveryStreak)}/${toAr(RECOVERY_REQ)}) لإخفاء التذكير مرة أخرى</div>`
       :`<div style="font-size:13px;color:#64748B;text-align:center;margin-top:10px">🎓 حل مستقل — (${toAr(fadeMasteryStreak)}/${toAr(MASTERY_REQ)}) متتالية لإتقان هذا النوع<br><span style="font-size:12px;color:#94A3B8">سؤال ${toAr(fadeStage4Count)} من ${toAr(MASTERY_MAX_Q)} كحدّ أقصى لهذه الجلسة</span></div>`;
