@@ -21710,6 +21710,14 @@ logQueueFlush();
 // وما يصل من الخادم يُخصّب الجلسة القادمة. نفس نمط `genTopUp` المعتمَد أصلاً.
 try{seenSeed()}catch(e){}
 render();
+// ===== رابطٌ يفتح التقوية على موضوعٍ بعينه: ‎?fade=fracadd — ٨ ديسمبر =====
+// لا معيار منشوراً لهذا (توجيهٌ داخليّ للتطبيق): قائمةٌ بيضاء من مفاتيح FADE_TOPICS الحيّة وحدها،
+// فمفتاحٌ مجهول يُتجاهل والصفحةُ الرئيسية تبقى. ويُجمَع مع `?p=` للهوية بلا تعارض.
+// يعمل بعد render() الأولى لأن startFade تكتب فوقها.
+try{
+  const fm=/[?&]fade=([A-Za-z0-9_]+)/.exec(location.search||"");
+  if(fm&&FADE_TOPICS.some(function(t){return t.key===fm[1]}))startFade(fm[1]);
+}catch(e){}
 
 </script>
 </body>
