@@ -7810,3 +7810,8 @@ Supabase المنشورة لا قراءةٌ من السجلّ (السجلّ مو
 - **ما فُعل:** كل مولّدٍ يحمل `bugNames` (قيمة الخيار ⇐ اسم الآلية)، و`fadeChoose` يُلحق الاسم بسطر `response` بعد « · » عند الخطأ فقط (الصواب بلا اسم). fracadd: `fr_add_denoms` (٢/(د١+د٢)) · `fr_forgot_subtract` · `fr_gave_remainder` · `fr_subtract_bug_sum` · `fr_two_over_larger`. lcm: `lcm_product` · `lcm_larger_number` · `lcm_double` · `lcm_sum` · `lcm_plus_larger`. onemin: `one_minus_num_minus_one` · `one_minus_gave_subtrahend` · `one_minus_num_as_denom`.
 - **الفحص:** `tests/test_fadebugname.js` — ١٢٠٠ مموّهٍ لكلٍّ من الثلاثة: صفر بلا اسم، وصفر صوابٍ مسمّى (وجد الفحصُ تعارضاً في lcm حين يساوي المموّه الجواب فصُحّح).
 - **حدّ:** الأسماء تخصّ الأسئلة المولَّدة بعد هذا الإصدار؛ صفوف اليوم السابقة بلا أسماء.
+
+## ٨ ديسمبر — رابط يفتح التقوية على موضوع (`?fade=<مفتاح>`)
+- طلب صاحب المشروع. **لا معيار منشوراً** (توجيهٌ داخليّ بالرابط، ذُكر ذلك صراحةً). التنفيذ: بعد `render()` الأولى يُقرأ `fade` ويُفتح `startFade(key)` إن كان المفتاح ضمن `FADE_TOPICS` الحيّة؛ المجهول يُتجاهل. يجتمع مع `?p=`.
+- الاختبار: `tests/test_fadelink.js` (٧ فحوص: أربعة مفاتيح، مجهول، بلا معامل، مع `?p=`) + لقطة (تقوية جمع الكسور، المرحلة ١). cssorphans وfadelog وfadefrac خضراء؛ الجولة الكاملة لم تُعَد.
+- أمثلة: `index.html?fade=fracadd` · `?fade=lcm` · `?fade=onemin` · `?fade=analogy`.
