@@ -84,4 +84,15 @@ ok(o2.step===0&&o2.kinds.w>100&&o2.kinds.e>100,'الخطوة الأولى «١ =
 const o3=await p.evaluate(()=>{let miss=0,k=0;for(let i=0;i<400;i++){const q=fadeMakeFracAdd();if(/المتبقّي/.test(q.q)){k++;if(!q.steps.some(s=>/١ = [٠-٩]+\/[٠-٩]+/.test(s)))miss++}}return {miss,k}});
 ok(o3.miss===0&&o3.k>50,'في «المتبقّي» تُشرح ١ = ل/ل صراحةً — '+JSON.stringify(o3));
 
+// الشرح بعد الإجابة: الحلّ كاملاً (الكسران الأصليان + الناتج)، لا آخر خطوةٍ وحدها
+const o4=await p.evaluate(()=>{let bad=0,n=0;for(const t of ["fracadd","onemin"])for(let i=0;i<300;i++){fadeTopic=t;const q=fadeMakeQuestion();n++;
+  const txt=q.why.replace(/<[^>]+>/g," ");if(!q.why||txt.indexOf(q.opts[q.ai])<0||txt.indexOf("=")<0)bad++;
+  if(t==="fracadd"&&!/١\/[٠-٩]+ \+ ١\/[٠-٩]+/.test(txt))bad++}
+  // ويصل فعلاً إلى الشاشة
+  fadeTopic="fracadd";mode="fade";fadeStage=2;fadeCur=fadeMakeQuestion();fadePrep();fadeLocked=true;fadePicked=fadeCur.ai;render();
+  const shown=document.querySelector(".why")?document.querySelector(".why").textContent:"";
+  return {bad,n,shown:/الحلّ كاملاً/.test(shown)}});
+ok(o4.bad===0,'الشرح الكامل (why) يحوي الكسرين والناتج — '+JSON.stringify(o4));
+ok(o4.shown,'ويظهر على الشاشة بعد الإجابة');
+
 await b.close();console.log(fails?'\n✗ فشل '+fails:'\n✓ نجح');process.exit(fails?1:0)})();
