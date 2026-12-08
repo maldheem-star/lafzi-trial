@@ -3136,6 +3136,8 @@ function _frv(n,d){return n/d}
 function _mulRow(d,L){let h="";for(let m=d;m<=L;m+=d)h+=`<span style="display:inline-block;margin:0 5px;font-weight:${m===L?800:500};${m===L?"color:#059669":""}">${toAr(m)}</span>`;return h}
 // سطر معادلةٍ واحدٌ بلا عربية، معزولٌ اتجاهاً: يُقرأ من اليسار كما تُكتب الرياضيات (UAX #9)
 function _eqLine(t){return `<div dir="ltr" style="unicode-bidi:isolate;font-size:18px;font-weight:800;margin:4px 0">${t}</div>`}
+// المطلوب يُبرَز في نصّ السؤال: ٦ من ١٣ خطأً (٨ ديسمبر) كانت خلطاً بين «المجموع» و«المتبقّي» لا خطأ حساب
+function _ask(t){return `<b style="background:#FEF3C7;border-radius:6px;padding:0 5px">${t}</b>`}
 function fadeMakeFracAdd(){
   const w1=pick(FR_WORDS),w2=pick(FR_WORDS),d1=w1[1],d2=w2[1];
   if(d1===d2)return fadeMakeFracAdd();
@@ -3158,8 +3160,8 @@ function fadeMakeFracAdd(){
   const n1=pick([["محمد","يقضي","أكل"],["خالد","يقضي","أكل"],["سارة","تقضي","أكلت"],["نورة","تقضي","أكلت"]]);
   const act=pick(FR_ACT);
   const q=kind==="remain"
-    ?`${n1[0]} ${n1[1]} ${w1[0]} يومه في ${act[0]}، و${w2[0]} يومه في ${act[1]}. ما الكسر المتبقّي من يومه؟`
-    :`${n1[0]} ${n1[2]} ${w1[0]} كعكةٍ صباحاً، و${w2[0]} الكعكة نفسها مساءً. ما الكسر الذي ${n1[2]==="أكل"?"أكله":"أكلته"} من الكعكة في اليوم كلّه؟`;
+    ?`${n1[0]} ${n1[1]} ${w1[0]} يومه في ${act[0]}، و${w2[0]} يومه في ${act[1]}. ما الكسر ${_ask("المتبقّي")} من يومه؟`
+    :`${n1[0]} ${n1[2]} ${w1[0]} كعكةٍ صباحاً، و${w2[0]} الكعكة نفسها مساءً. ما الكسر الذي ${_ask(n1[2]==="أكل"?"أكله":"أكلته")} من الكعكة ${_ask("في اليوم كلّه")}؟`;
   const Lw=toAr(L),g=_gcd(ansN,L);
   const steps=[`نحوّل الكلمتين إلى كسرين:<br>${w1[0]} = ١/${toAr(d1)}<br>${w2[0]} = ١/${toAr(d2)}`,
     `المقامان مختلفان فنوحّدهما. نكتب <b>مضاعفات كل مقام</b> حتى يظهر عددٌ مشترك:<br>مضاعفات ${toAr(d1)}: ${_mulRow(d1,L)}<br>مضاعفات ${toAr(d2)}: ${_mulRow(d2,L)}<br>أوّل عددٍ مشترك = ${Lw} فهو المقام الجديد`,

@@ -95,4 +95,11 @@ const o4=await p.evaluate(()=>{let bad=0,n=0;for(const t of ["fracadd","onemin"]
 ok(o4.bad===0,'الشرح الكامل (why) يحوي الكسرين والناتج — '+JSON.stringify(o4));
 ok(o4.shown,'ويظهر على الشاشة بعد الإجابة');
 
+// المطلوب مُبرَز دائماً (متبقّي أو مجموع) — وهو أكثر خطأ مسجَّل لها
+const o5=await p.evaluate(()=>{let n=0,bad=0;for(let i=0;i<300;i++){const q=fadeMakeFracAdd();n++;
+  const m=q.q.match(/<b style="background:#FEF3C7[^>]*>([^<]+)<\/b>/g)||[];if(!m.length)bad++;
+  if(/المتبقّي/.test(q.q)&&!/>المتبقّي<\/b>/.test(q.q))bad++;
+  if(/كعكة/.test(q.q)&&!/في اليوم كلّه<\/b>/.test(q.q))bad++}return {n,bad}});
+ok(o5.bad===0,'المطلوب (المتبقّي / في اليوم كلّه) مُبرَز في كل سؤال — '+JSON.stringify(o5));
+
 await b.close();console.log(fails?'\n✗ فشل '+fails:'\n✓ نجح');process.exit(fails?1:0)})();
