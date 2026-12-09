@@ -3138,43 +3138,51 @@ function _mulRow(d,L){let h="";for(let m=d;m<=L;m+=d)h+=`<span style="display:in
 function _eqLine(t){return `<div dir="ltr" style="unicode-bidi:isolate;font-size:18px;font-weight:800;margin:4px 0">${t}</div>`}
 // المطلوب يُبرَز في نصّ السؤال: ٦ من ١٣ خطأً (٨ ديسمبر) كانت خلطاً بين «المجموع» و«المتبقّي» لا خطأ حساب
 function _ask(t){return `<b style="background:#FEF3C7;border-radius:6px;padding:0 5px">${t}</b>`}
+// شريطان بالعرض نفسه: ١/د ثم ك/ل — يُري أن الكسرين المكافئين مساحةٌ واحدة (نموذج الشريط، CCSS 5.NF.A.1)
+function _stripPair(d,L,k){
+  const W=240,c1=W/d,c2=W/L;let t='<svg viewBox="0 0 '+(W+4)+' 64" width="'+(W+4)+'" height="64" style="direction:ltr;display:block;margin:6px 0" role="img">';
+  for(let i=0;i<d;i++)t+='<rect x="'+(2+i*c1)+'" y="4" width="'+c1+'" height="22" fill="'+(i<1?"#C4B5FD":"#fff")+'" stroke="#6D28D9" stroke-width="1.2"/>';
+  for(let i=0;i<L;i++)t+='<rect x="'+(2+i*c2)+'" y="36" width="'+c2+'" height="22" fill="'+(i<k?"#C4B5FD":"#fff")+'" stroke="#6D28D9" stroke-width="1"/>';
+  return t+'</svg>';
+}
+// جمعُ كسرين **مختلفَي المقام** فقط (حدّد صاحب المشروع ٩ ديسمبر: لا «متبقّي»، لا طرح). الخطوات على معيار CCSS 5.NF.A.1:
+// استبدالُ كل كسرٍ بكسرٍ مكافئ بمقامٍ موحَّد. وخطوة التحويل تُشرح بـ«المقام الجديد ÷ القديم = ك، ونضرب البسط والمقام في ك»
+// لا بمجرّد كتابة الناتج (كان الشرح يكتب ١/٢ = ٢/٤ بلا بيان كيف).
 function fadeMakeFracAdd(){
   const w1=pick(FR_WORDS),w2=pick(FR_WORDS),d1=w1[1],d2=w2[1];
   if(d1===d2)return fadeMakeFracAdd();
   const L=d1*d2/_gcd(d1,d2);if(L>40)return fadeMakeFracAdd();
   const a=L/d1,b=L/d2,S=a+b;                        // البسطان بعد توحيد المقام
-  if(S>=L)return fadeMakeFracAdd();                 // المجموع < ١ لسؤال «المتبقي»
-  const kind=pick(["remain","sum"]);
-  if(kind==="remain"&&((d1===4&&d2===3)||(d1===3&&d2===4)))return fadeMakeFracAdd(); // سؤال الاختبار نفسه
+  if(S>=L)return fadeMakeFracAdd();                 // المجموع < ١: بلا كسورٍ غير فعلية
   const bug=[2,d1+d2],bugS=_frs(bug[0],bug[1]);     // جمعُ البسطين والمقامين: (١+١)/(د١+د٢)
-  const ansN=kind==="remain"?L-S:S,ans=_frs(ansN,L);
-  const dist=kind==="remain"?[bugS,_frs(S,L),_frs(L-bug[0]*L/bug[1],L)]:[bugS,_frs(L-S,L),_frs(2,Math.max(d1,d2))];
+  const ans=_frs(S,L);
+  const dist=[bugS,_frs(L-S,L),_frs(2,Math.max(d1,d2))];
   // الأعداد الكسرية يجب أن تختلف قيمةً لا نصّاً فقط
-  const vals=[ansN/L].concat(dist.map(function(t){const m=t.split("/").map(function(x){return parseInt(x.replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c)}),10)});return m[0]/m[1]}));
+  const vals=[S/L].concat(dist.map(function(t){const m=t.split("/").map(function(x){return parseInt(x.replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c)}),10)});return m[0]/m[1]}));
   if(new Set(vals.map(function(v){return v.toFixed(6)})).size!==4)return fadeMakeFracAdd();
   if(dist.some(function(t){return /^٠|\/٠/.test(t)}))return fadeMakeFracAdd();
   const opts=shuffle([ans].concat(dist));
   const bugNames={};bugNames[dist[0]]="fr_add_denoms";   // ٢/(د١+د٢): جمعُ البسطين والمقامين معاً
-  bugNames[dist[1]]=kind==="remain"?"fr_forgot_subtract":"fr_gave_remainder";  // أعطت المجموع بلا طرح · أعطت المتبقّي بدل المجموع
-  bugNames[dist[2]]=kind==="remain"?"fr_subtract_bug_sum":"fr_two_over_larger";
-  const n1=pick([["محمد","يقضي","أكل"],["خالد","يقضي","أكل"],["سارة","تقضي","أكلت"],["نورة","تقضي","أكلت"]]);
-  const act=pick(FR_ACT);
-  const q=kind==="remain"
-    ?`${n1[0]} ${n1[1]} ${w1[0]} يومه في ${act[0]}، و${w2[0]} يومه في ${act[1]}. ما الكسر ${_ask("المتبقّي")} من يومه؟`
-    :`${n1[0]} ${n1[2]} ${w1[0]} كعكةٍ صباحاً، و${w2[0]} الكعكة نفسها مساءً. ما الكسر الذي ${_ask(n1[2]==="أكل"?"أكله":"أكلته")} من الكعكة ${_ask("في اليوم كلّه")}؟`;
-  const Lw=toAr(L),g=_gcd(ansN,L);
-  const steps=[`نحوّل الكلمتين إلى كسرين:<br>${w1[0]} = ١/${toAr(d1)}<br>${w2[0]} = ١/${toAr(d2)}`,
+  bugNames[dist[1]]="fr_gave_remainder";                 // أعطت المتمّم (١ − المجموع)
+  bugNames[dist[2]]="fr_two_over_larger";
+  const n1=pick([["محمد","أكل"],["خالد","أكل"],["سارة","أكلت"],["نورة","أكلت"]]);
+  const q=`${n1[0]} ${n1[1]} ${w1[0]} كعكةٍ صباحاً، و${w2[0]} الكعكة نفسها مساءً. ما الكسر الذي ${_ask(n1[1]==="أكل"?"أكله":"أكلته")} من الكعكة ${_ask("في اليوم كلّه")}؟`;
+  const Lw=toAr(L),g=_gcd(S,L),f1="١/"+toAr(d1),f2="١/"+toAr(d2),sL=toAr(S)+"/"+Lw;
+  // خطوة التحويل: لكل كسرٍ سطرُ «ل ÷ د = ك» ثم الضرب في البسط والمقام معاً
+  function conv(d,k,f){
+    return k===1?`<div style="margin:6px 0">${f} مقامه ${Lw} أصلاً، فيبقى كما هو</div>`
+      :`<div style="margin:6px 0">نقسم ${Lw} على ${toAr(d)} فيكون ${toAr(k)}، فنضرب البسط والمقام في ${toAr(k)}:</div>`+_eqLine(`${f} = (١×${toAr(k)})/(${toAr(d)}×${toAr(k)}) = ${toAr(k)}/${Lw}`);
+  }
+  const bigK=a>1?a:b,bigD=a>1?d1:d2;                     // الكسر الذي يتغيّر (واحدٌ على الأقل يتغيّر دائماً)
+  const steps=[`نحوّل الكلمتين إلى كسرين:<br>${w1[0]} = ${f1}<br>${w2[0]} = ${f2}`,
     `المقامان مختلفان فنوحّدهما. نكتب <b>مضاعفات كل مقام</b> حتى يظهر عددٌ مشترك:<br>مضاعفات ${toAr(d1)}: ${_mulRow(d1,L)}<br>مضاعفات ${toAr(d2)}: ${_mulRow(d2,L)}<br>أوّل عددٍ مشترك = ${Lw} فهو المقام الجديد`,
-    `نحوّل كل كسرٍ إلى مقام ${Lw}:<br>١/${toAr(d1)} = ${toAr(a)}/${Lw}<br>١/${toAr(d2)} = ${toAr(b)}/${Lw}`,
-    `نجمع <b>البسطين فقط</b> ونُبقي المقام:<br>${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${toAr(S)}/${Lw}<br>ولا نجمع المقامين: ٢/${toAr(d1+d2)} ليس الجواب`]
-    .concat(kind==="remain"?[`اليوم كلّه واحدٌ صحيح، ونكتبه بالمقام نفسه: اليوم مقسومٌ إلى ${Lw} جزءاً فـ<br>١ = ${Lw}/${Lw}`,`المتبقّي = الكلّ − المجموع:<br>${Lw}/${Lw} − ${toAr(S)}/${Lw} = ${toAr(L-S)}/${Lw}${g>1?`<br>نختصر: ${ans}`:""}`]:(g>1?[`نختصر:<br>${toAr(S)}/${Lw} = ${ans}`]:[]));
-  // ما يُعرض بعد الإجابة: الحلّ كاملاً بالأرقام نفسها، لا آخر خطوةٍ وحدها (كانت تعرض «٢/٧ ليس الجواب» بلا سياق)
-  const f1="١/"+toAr(d1),f2="١/"+toAr(d2),sL=toAr(S)+"/"+Lw;
-  const why=`الحلّ كاملاً:`+_eqLine(`${f1} + ${f2} = ${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${sL}`)
-    +(kind==="remain"?`المتبقّي = ١ − المجموع:`+_eqLine(`${Lw}/${Lw} − ${sL} = ${toAr(L-S)}/${Lw}${g>1?" = "+ans:""}`)
-      :(g>1?`بعد الاختصار:`+_eqLine(`${sL} = ${ans}`):""));
+    `نحوّل كل كسرٍ إلى مقام ${Lw}. <b>نضرب البسط والمقام في العدد نفسه</b> فلا تتغيّر قيمة الكسر:`+conv(d1,a,f1)+conv(d2,b,f2)
+      +_stripPair(bigD,L,bigK)+`الشريطان يُريان أن ١/${toAr(bigD)} و${toAr(bigK)}/${Lw} المساحةُ نفسها`,
+    `نجمع <b>البسطين فقط</b> ونُبقي المقام:<br>${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${sL}<br>ولا نجمع المقامين: ٢/${toAr(d1+d2)} ليس الجواب`]
+    .concat(g>1?[`نختصر:<br>${sL} = ${ans}`]:[]);
+  const why=`الحلّ كاملاً:`+_eqLine(`${f1} + ${f2} = ${toAr(a)}/${Lw} + ${toAr(b)}/${Lw} = ${sL}`)+(g>1?`بعد الاختصار:`+_eqLine(`${sL} = ${ans}`):"");
   return{kind:"fracadd",why,bugNames,choiceKind:"text",opts,ai:opts.indexOf(ans),prompt:"اختاري الجواب الصحيح",steps,passage:"",
-    ruleTxt:`حوّلي الكلمة إلى كسر (ربع = ١/٤ ، ثلث = ١/٣ …)، ووحّدي المقامين، ثم اجمعي البسطين فقط ولا تجمعي المقامين. وفي «المتبقّي» اطرحي المجموع من ١`,q};
+    ruleTxt:`حوّلي الكلمة إلى كسر (ربع = ١/٤ ، ثلث = ١/٣ …)، ووحّدي المقامين: المقام الجديد ÷ القديم = ك ثم اضربي البسط والمقام في ك، ثم اجمعي البسطين فقط ولا تجمعي المقامين`,q};
 }
 // ===== المضاعف المشترك الأصغر — ٦ ديسمبر (هيا لم تعرفه في ١-س١) =====
 // **المعيار:** CCSS 6.NS.B.4 (المضاعف المشترك الأصغر لعددين) وطريقتُه المعتمدة في المناهج: كتابة مضاعفات كل عددٍ حتى يظهر أوّل عددٍ مشترك.
