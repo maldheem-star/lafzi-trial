@@ -108,4 +108,18 @@ const o6=await p.evaluate(()=>{let n=0,bad=0,noop=0,svg=0;const AR="٠١٢٣٤٥
 ok(o6.bad===0&&o6.noop===0,'خطوة التحويل مشروحة وصحيحة بلا سطرٍ زائد — '+JSON.stringify(o6));
 ok(o6.svg===o6.n,'شريط المساواة حاضر في كل سؤال');
 
+// الطريقة الثانية (الفراشة): آخر خطوة، أرقامها صحيحة ونتيجتها المختصَرة = الجواب نفسه، والطريقة المعيارية باقية قبلها
+const o7=await p.evaluate(()=>{let n=0,bad=0,std=0;const AR="٠١٢٣٤٥٦٧٨٩",num=t=>parseInt(t.replace(/[٠-٩]/g,d=>AR.indexOf(d)),10),g=(a,b)=>b?g(b,a%b):a;
+  for(let i=0;i<500;i++){const q=fadeMakeFracAdd();n++;const last=q.steps[q.steps.length-1];
+    if(!/الفراشة/.test(last)){bad++;continue}
+    if(!/نضرب البسط والمقام في العدد نفسه/.test(q.steps[2])||!/نجمع <b>البسطين فقط/.test(q.steps[3]))std++;
+    const txt=last.replace(/<[^>]+>/g," "),m=txt.match(/الناتج: ([٠-٩]+)\/([٠-٩]+)/);
+    // المقامان من نصّ السؤال عبر خطوة الكلمات
+    const d=q.steps[0].replace(/<[^>]+>/g," ").match(/١\/([٠-٩]+)/g).map(x=>num(x.slice(2)));
+    const N=d[0]+d[1],P=d[0]*d[1];if(!m||num(m[1])!==N||num(m[2])!==P)bad++;
+    const gg=g(N,P),red=AR[0]&&(N/gg>9?String(N/gg).replace(/\d/g,c=>AR[c]):AR[N/gg])+"/"+String(P/gg).replace(/\d/g,c=>AR[c]);
+    if(red!==q.opts[q.ai])bad++}
+  return {n,bad,std}});
+ok(o7.bad===0&&o7.std===0,'الفراشة: الأرقام صحيحة والناتج المختصَر = الجواب، والطريقة المعيارية سابقةٌ لها — '+JSON.stringify(o7));
+
 await b.close();console.log(fails?'\n✗ فشل '+fails:'\n✓ نجح');process.exit(fails?1:0)})();
